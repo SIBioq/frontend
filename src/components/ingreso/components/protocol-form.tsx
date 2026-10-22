@@ -34,6 +34,7 @@ import { BillingEntitySelect } from "@/components/configuration/components/billi
 import { AnalysisSearch } from "./analysis-search"
 import { AnalysisTable } from "./analysis-table"
 import { TRAJO_ORDEN_OPTIONS, type TrajoOrdenStatus } from "@/lib/protocol-order"
+import { actoDeIngresoPara } from "@/lib/codigos-analisis"
 import { getSendMethodAction } from "@/lib/status-styles"
 import { SelectorDeCuenta } from "@/components/common/forma-de-pago"
 import { formatMonto, parseMonto, sumarMonto, sugerenciasDeMonto } from "@/lib/montos"
@@ -602,7 +603,11 @@ export function ProtocolForm({
             <TestTube className="h-4 w-4 sm:h-5 sm:w-5 text-[#204983]" />
             <h3 className="text-base sm:text-lg font-semibold text-[#204983]">Búsqueda de Análisis</h3>
           </div>
-          <AnalysisSearch selectedAnalyses={selectedAnalyses} onAnalysisChange={onAnalysisChange} />
+          <AnalysisSearch
+            selectedAnalyses={selectedAnalyses}
+            onAnalysisChange={onAnalysisChange}
+            actoQueCorresponde={actoDeIngresoPara(selectedInsurance)}
+          />
         </div>
 
         {/* Analysis Table with Authorization */}

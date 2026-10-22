@@ -355,6 +355,11 @@ export interface Insurance {
   nbu?: Nbu | number | null
   /** Nombre del NBU asignado, aunque esté inactivo. null = usa el principal. */
   nbu_name?: string | null
+  /**
+   * Es la de internación de alguna obra social («Apross - Internación»). Lo
+   * deduce el backend del nombre; el ingreso le pone el ABI en vez del acto común.
+   */
+  es_internacion?: boolean
   /** Entidad de facturación a la que se presenta esta OOSS actualmente (null = sin asignar). */
   billing_entity?: { id: number; name: string } | null
   creation?: CreationAudit

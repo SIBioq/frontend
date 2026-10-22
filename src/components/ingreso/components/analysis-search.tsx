@@ -20,11 +20,17 @@ import {
   mismoCodigo,
 } from "../../../lib/codigos-analisis"
 import { usePreciosFijos } from "@/hooks/use-precios-fijos"
+import { traerActo } from "../traer-acto"
 
 
 interface AnalysisSearchProps {
   selectedAnalyses: SelectedAnalysis[]
   onAnalysisChange: (analyses: SelectedAnalysis[]) => void
+  /**
+   * El código del acto que se suma solo con la primera práctica. Lo decide la
+   * obra social (`actoDeIngresoPara`); sin decir nada, el común.
+   */
+  actoQueCorresponde?: string
 }
 
 interface PaginatedResponse<T> {
@@ -66,7 +72,11 @@ const buscarCoincidenciaDeCodigo = (analyses: Analysis[], code: string): Analysi
   return null
 }
 
-export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisSearchProps) {
+export function AnalysisSearch({
+  selectedAnalyses,
+  onAnalysisChange,
+  actoQueCorresponde = ACTO_BIOQUIMICO,
+}: AnalysisSearchProps) {
   // Un análisis con precio cargado pero la función deshabilitada se cobra
   // por UB: anunciarle el precio a quien lo elige sería mentirle.
   const { habilitados: preciosFijosHabilitados } = usePreciosFijos()
@@ -128,28 +138,6 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
     hasMore,
     onLoadMore: loadMoreAnalyses,
   })
-
-  /**
-   * Trae el acto bioquímico común del catálogo.
-   *
-   * Se pide recién cuando hace falta —al agregar la primera práctica— y no al
-   * montar: la mayoría de las veces la pantalla se abre y se cierra sin cargar
-   * nada, y sería un viaje al servidor por cada protocolo que no se llegó a
-   * empezar.
-   */
-  const traerActoBioquimico = async (): Promise<Analysis | null> => {
-    try {
-      const url = `${CATALOG_ENDPOINTS.ANALYSIS}?code=${ACTO_BIOQUIMICO}&is_active=true`
-      const response = await apiRequest(url)
-      if (response.ok) {
-        const data: PaginatedResponse<Analysis> = await response.json()
-        return data.results.find((a) => mismoCodigo(a.code, ACTO_BIOQUIMICO)) ?? null
-      }
-    } catch (error) {
-      console.error("Error trayendo el acto bioquímico:", error)
-    }
-    return null
-  }
 
   // Resuelve en una sola petición el código escrito y su posible forma NBU.
   // El backend devuelve ambos si existen; acá siempre gana el literal.
@@ -311,12 +299,21 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
   /**
    * Agrega el análisis elegido, actos bioquímicos incluidos.
    *
-   * EL ACTO COMÚN VIENE CON LA PRIMERA PRÁCTICA
-   * ===========================================
+   * EL ACTO VIENE CON LA PRIMERA PRÁCTICA
+   * =====================================
    * Todo protocolo lleva un acto, así que hacerlo tipear siempre es hacer
    * tipear siempre lo mismo. Se agrega junto con la primera práctica y UNA
    * SOLA VEZ: si quien atiende lo saca —porque este caso no lo lleva— no
    * vuelve al agregar la siguiente.
+   *
+   * Cuál, lo dice `actoQueCorresponde`: con una obra social de internación es
+   * el ABI (661001) y no el común. Se agregaba siempre el común, y el
+   * protocolo del internado salía facturado con el acto equivocado si nadie
+   * se acordaba de cambiarlo.
+   *
+   * Se pide al catálogo recién acá y no al montar: la mayoría de las veces la
+   * pantalla se abre y se cierra sin cargar nada, y sería un viaje al
+   * servidor por cada protocolo que no se llegó a empezar.
    *
    * Es la diferencia con cómo funcionaba antes, que lo reponía en cada
    * agregado: sacarlo era imposible, volvía solo y había que borrarlo al final
@@ -345,14 +342,14 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
     }
 
     // La primera práctica del protocolo, sin ningún acto todavía: se suma el
-    // común. Se mira que no haya NINGÚN acto y no solo el común, para no
-    // pisarle el ABI al internado.
+    // que corresponde. Se mira que no haya NINGÚN acto y no solo ese, para no
+    // pisarle el ABI al anónimo ni el que alguien eligió a mano.
     const yaHayActo = selectedAnalyses.some((a) => esActoDeIngreso(a.code))
     const yaHayPractica = selectedAnalyses.some((a) => !esActoDeIngreso(a.code))
     const esLaPrimeraPractica =
       !esActoDeIngreso(analysis.code) && !yaHayActo && !yaHayPractica
 
-    const actoAutomatico = esLaPrimeraPractica ? await traerActoBioquimico() : null
+    const actoAutomatico = esLaPrimeraPractica ? await traerActo(apiRequest, actoQueCorresponde) : null
 
     // Los actos van arriba de todo y ordenados por código: son el ítem de
     // facturación del protocolo, no una práctica más en el medio de la lista.
@@ -368,7 +365,7 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
     onAnalysisChange([...actos, ...practicas])
 
     if (actoAutomatico) {
-      toast.success(`Acto bioquímico (${ACTO_BIOQUIMICO}) agregado`, {
+      toast.success(`${actoAutomatico.name} (${actoAutomatico.code}) agregado`, {
         description: "Si este protocolo no lo lleva, se puede quitar.",
       })
     }

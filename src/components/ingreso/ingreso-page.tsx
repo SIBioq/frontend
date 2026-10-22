@@ -20,8 +20,9 @@ import { CATALOG_ENDPOINTS, MEDICAL_ENDPOINTS, PROTOCOL_ENDPOINTS, PATIENT_ENDPO
 import { formatApiError, getErrorMessage } from "@/lib/api-error"
 import type { TrajoOrdenStatus } from "@/lib/protocol-order"
 import {
-  ACTO_BIOQUIMICO_INTERNACION, esActoDeIngreso, mismoCodigo,
+  ACTO_BIOQUIMICO, ACTO_BIOQUIMICO_INTERNACION, actoDeIngresoPara, esActoDeIngreso, mismoCodigo,
 } from "@/lib/codigos-analisis"
+import { traerActo } from "./traer-acto"
 import { useEndpointProgress } from "@/hooks/use-endpoint-progress"
 import { menosMovimiento } from "@/lib/menos-movimiento"
 import { cn } from "@/lib/utils"
@@ -559,10 +560,11 @@ export default function IngresoPage() {
   /**
    * El ABI del paciente anónimo.
    *
-   * Ningún acto bioquímico se agrega solo al elegir análisis: lo pone quien
-   * atiende. La excepción es el anónimo, que casi siempre es un internado —el
-   * botón que lo crea dice "ej: internado"—, así que el acto de internación
-   * (661001) se carga al elegirlo y queda primero en la lista.
+   * El acto bioquímico se agrega solo con la primera práctica, y es el común
+   * salvo que la obra social sea de internación. La excepción es el anónimo,
+   * que casi siempre es un internado —el botón que lo crea dice "ej:
+   * internado"—, así que el acto de internación (661001) se carga apenas se
+   * lo elige, aunque no tenga obra social, y queda primero en la lista.
    *
    * `abiCargadoPara` dice para qué paciente ya se hizo, y hace dos cosas:
    * sacarlo de la tabla es definitivo —si este caso no lleva ABI, no vuelve a
@@ -610,7 +612,48 @@ export default function IngresoPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPatient?.id, currentPatient?.is_anonymous])
 
+  /**
+   * El acto acompaña a la obra social.
+   *
+   * La primera práctica trae el acto que corresponde a la obra social de ese
+   * momento. Si recién después se elige la de internación —o se corrige al
+   * revés—, el acto que quedó es el de la otra, y sin esto el protocolo salía
+   * con el que no era.
+   *
+   * Se cambia sólo al pasar de un tipo de obra social al otro: pasar a una
+   * común cambia el ABI únicamente si venía de una de internación, así el del
+   * anónimo —que se pone sin obra social— se queda. Sacar la obra social no
+   * toca nada. Y si ya está el que corresponde, o no hay ninguno, tampoco.
+   */
+  const cambiarElActoSiCorresponde = async (antes: Insurance | null, ahora: Insurance | null) => {
+    if (!ahora || Boolean(antes?.es_internacion) === Boolean(ahora.es_internacion)) return
+
+    const corresponde = actoDeIngresoPara(ahora)
+    const sobra = corresponde === ACTO_BIOQUIMICO ? ACTO_BIOQUIMICO_INTERNACION : ACTO_BIOQUIMICO
+    const hayQueCambiar = (lista: SelectedAnalysis[]) =>
+      lista.some((a) => mismoCodigo(a.code, sobra)) &&
+      !lista.some((a) => mismoCodigo(a.code, corresponde))
+    if (!hayQueCambiar(selectedAnalyses)) return
+
+    const acto = await traerActo(apiRequest, corresponde)
+    if (!acto) return
+
+    // Se vuelve a mirar sobre la lista de ese momento: mientras el catálogo
+    // contestaba, quien atiende pudo haber sacado o cambiado el acto.
+    setSelectedAnalyses((previos) =>
+      hayQueCambiar(previos)
+        ? previos.map((a) =>
+            mismoCodigo(a.code, sobra) ? { ...acto, is_authorized: a.is_authorized } : a,
+          )
+        : previos,
+    )
+    toast.info(`Acto cambiado a ${acto.name} (${acto.code})`, {
+      description: "Es el que corresponde a la obra social elegida.",
+    })
+  }
+
   const handleInsuranceSelect = (insurance: Insurance | null) => {
+    void cambiarElActoSiCorresponde(selectedInsurance, insurance)
     setSelectedInsurance(insurance)
     // Se propone el que ya usó en esta obra social, si hay. Es una sugerencia:
     // el campo queda editable, porque el que vale es el del carnet que la

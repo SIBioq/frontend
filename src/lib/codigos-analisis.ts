@@ -37,11 +37,22 @@ export const ACTO_BIOQUIMICO_CODES = new Set([
  * Los dos que se cargan en el ingreso: van primero en la lista de análisis. El
  * ABC se carga aparte.
  *
- * Cuál corresponde lo elige quien atiende. Hubo una regla que lo deducía del
- * código de la práctica y sumaba el acto común por su cuenta; se sacó porque
- * el acto es una decisión de facturación, no algo que el nomenclador conteste.
+ * Uno de los dos se agrega solo con la primera práctica, y cuál lo dice la
+ * obra social (`actoDeIngresoPara`), no el código de la práctica: hubo una
+ * regla que lo deducía del nomenclador y se sacó, porque el acto es una
+ * decisión de facturación. Quien atiende lo puede cambiar o sacar igual.
  */
 export const ACTOS_DE_INGRESO = [ACTO_BIOQUIMICO, ACTO_BIOQUIMICO_INTERNACION]
+
+/**
+ * El acto que se agrega solo en el ingreso: el ABI si la obra social es la de
+ * internación, el común en cualquier otro caso —sin obra social incluido—.
+ */
+export function actoDeIngresoPara(
+  obraSocial: { es_internacion?: boolean } | null | undefined,
+): string {
+  return obraSocial?.es_internacion ? ACTO_BIOQUIMICO_INTERNACION : ACTO_BIOQUIMICO
+}
 
 export function normalizarCodigo(code: unknown): string {
   if (code === null || code === undefined) return ""
