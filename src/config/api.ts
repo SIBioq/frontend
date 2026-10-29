@@ -171,6 +171,8 @@ export const PROTOCOL_ENDPOINTS = {
   KITSUN_PEDIDO: (id: number) => buildApiUrl(`/protocols/protocols/${id}/kitsun/`),
   /** Lo que autorizó Kitsun, de vuelta al protocolo. */
   KITSUN_AUTORIZACION: (id: number) => buildApiUrl(`/protocols/protocols/${id}/autorizacion-kitsun/`),
+  /** El mismo pedido, armado con el formulario de ingreso antes de crear el protocolo. */
+  KITSUN_PEDIDO_DE_INGRESO: buildApiUrl("/protocols/protocols/kitsun-pedido/"),
   REPORT_BATCH: buildApiUrl("/protocols/protocols/report-batch/"),
   REGULARIZE_BALANCE: (id: number) => buildApiUrl(`/protocols/protocols/${id}/regularize-balance/`),
   UNCANCEL: (id: number) => buildApiUrl(`/protocols/protocols/${id}/uncancel/`),

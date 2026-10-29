@@ -14,15 +14,27 @@
  *                        { canal, de: "extension", tipo: "error", protocolo, mensaje }
  *                        { canal, de: "extension", tipo: "resultado", protocolo, resultado }
  *
+ * `protocolo` es la clave que une el pedido con su resultado: el número del
+ * protocolo, o `ingreso-…` cuando se autoriza desde el ingreso, antes de crearlo.
+ *
  * La extensión no tiene credenciales de SIBIOQ: el resultado vuelve a la
  * página, y es la página la que lo manda al backend con su sesión.
  */
 
 export const CANAL_KITSUN = "sibioq-kitsun"
 
-/** Lo que devuelve `GET /protocols/protocols/<id>/kitsun/`. */
+/** Desde esta versión la extensión acepta pedidos de un ingreso sin crear. */
+export const VERSION_PARA_EL_INGRESO = "0.2.0"
+
+export type ClaveKitsun = number | `ingreso-${string}`
+
+/**
+ * Lo que devuelven `GET /protocols/protocols/<id>/kitsun/` y, desde el
+ * ingreso, `POST /protocols/protocols/kitsun-pedido/` (con `protocolo: null`,
+ * que la página reemplaza por la clave del ingreso).
+ */
 export interface PedidoKitsun {
-  protocolo: number
+  protocolo: ClaveKitsun
   integracion: number
   obra_social: string
   nro_afiliado: string
@@ -56,10 +68,45 @@ export interface ResultadoKitsun {
 
 export type MensajeDeLaExtension =
   | { canal: typeof CANAL_KITSUN; de: "extension"; tipo: "lista"; version: string }
-  | { canal: typeof CANAL_KITSUN; de: "extension"; tipo: "recibido"; protocolo: number }
-  | { canal: typeof CANAL_KITSUN; de: "extension"; tipo: "cancelado"; protocolo: number }
-  | { canal: typeof CANAL_KITSUN; de: "extension"; tipo: "error"; protocolo: number; mensaje: string }
-  | { canal: typeof CANAL_KITSUN; de: "extension"; tipo: "resultado"; protocolo: number; resultado: ResultadoKitsun }
+  | { canal: typeof CANAL_KITSUN; de: "extension"; tipo: "recibido"; protocolo: ClaveKitsun }
+  | { canal: typeof CANAL_KITSUN; de: "extension"; tipo: "cancelado"; protocolo: ClaveKitsun }
+  | { canal: typeof CANAL_KITSUN; de: "extension"; tipo: "error"; protocolo: ClaveKitsun; mensaje: string }
+  | { canal: typeof CANAL_KITSUN; de: "extension"; tipo: "resultado"; protocolo: ClaveKitsun; resultado: ResultadoKitsun }
+
+/** `true` si la versión `a` es igual o posterior a `b` («0.10.0» > «0.9.0»). */
+export function versionAlMenos(a: string, b: string): boolean {
+  const pa = a.split(".").map(Number)
+  const pb = b.split(".").map(Number)
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const x = pa[i] || 0
+    const y = pb[i] || 0
+    if (x !== y) return x > y
+  }
+  return true
+}
+
+/**
+ * Qué análisis quedan autorizados según lo que respondió Kitsun.
+ *
+ * La misma regla que aplica el backend (`laboratory/protocols/kitsun.py`,
+ * `registrar_autorizacion`): lo respondido como autorizado, sí; lo respondido
+ * como rechazado, no; una práctica incluida en otra sigue a la otra; y lo que
+ * no se mandó no aparece (queda como estaba).
+ */
+export function autorizadosSegunKitsun(pedido: PedidoKitsun, resultado: ResultadoKitsun): Map<number, boolean> {
+  const autorizadas = new Set(resultado.practicas.filter((p) => p.autorizada).map((p) => String(p.codigo).trim()))
+  const respondidas = new Set(resultado.practicas.map((p) => String(p.codigo).trim()))
+  const incluidas = new Map((resultado.incluidas ?? []).map((i) => [String(i.codigo).trim(), String(i.en).trim()]))
+
+  const decision = new Map<number, boolean>()
+  for (const practica of pedido.practicas) {
+    const codigo = practica.codigo_kitsun
+    const en = incluidas.get(codigo)
+    if (en !== undefined) decision.set(practica.analysis_id, autorizadas.has(en))
+    else if (respondidas.has(codigo)) decision.set(practica.analysis_id, autorizadas.has(codigo))
+  }
+  return decision
+}
 
 /** La versión de la extensión instalada, o null si no está. */
 export function versionDeLaExtension(): string | null {

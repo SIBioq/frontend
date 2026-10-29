@@ -17,7 +17,7 @@ import { ProtocolSuccess } from "./components/protocol-success"
 import { AvisoDeBorrador } from "./components/aviso-de-borrador"
 import { useApi } from "../../hooks/use-api"
 import { CATALOG_ENDPOINTS, MEDICAL_ENDPOINTS, PROTOCOL_ENDPOINTS, PATIENT_ENDPOINTS } from "@/config/api"
-import { formatApiError, getErrorMessage } from "@/lib/api-error"
+import { formatApiError, getErrorMessage, readApiError } from "@/lib/api-error"
 import type { TrajoOrdenStatus } from "@/lib/protocol-order"
 import {
   ACTO_BIOQUIMICO, ACTO_BIOQUIMICO_INTERNACION, actoDeIngresoPara, esActoDeIngreso, mismoCodigo,
@@ -28,6 +28,8 @@ import { menosMovimiento } from "@/lib/menos-movimiento"
 import { cn } from "@/lib/utils"
 import { useProtocolQuote } from "@/hooks/use-protocol-quote"
 import { useLoDeLaUltimaVez } from "@/hooks/use-lo-de-la-ultima-vez"
+import { autorizadosSegunKitsun, type PedidoKitsun, type ResultadoKitsun } from "@/lib/puente-kitsun"
+import { KitsunDelIngreso, type AutorizacionDelIngreso } from "./components/kitsun-del-ingreso"
 import { useBorradorDeIngreso } from "@/hooks/use-borrador-de-ingreso"
 import type { InstantaneaDeIngreso, PacienteNuevoDelBorrador } from "@/lib/borrador-de-ingreso"
 import { useAuth } from "@/contexts/auth-context"
@@ -91,6 +93,7 @@ type FormSnapshot = {
   extraAmounts: { material_descartable_amount: string; derivacion_amount: string }
   coseguroAmount: string
   unplannedTransactions: UnplannedTransactionInput[]
+  autorizacionKitsun: AutorizacionDelIngreso | null
 }
 
 export default function IngresoPage() {
@@ -139,6 +142,10 @@ export default function IngresoPage() {
   })
   const [coseguroAmount, setCoseguroAmount] = useState("")
   const [unplannedTransactions, setUnplannedTransactions] = useState<UnplannedTransactionInput[]>([])
+  // Lo que autorizó Kitsun antes de crear el protocolo. Ya tildó la tabla; se
+  // manda con el alta para que quede el número de autorización.
+  const [autorizacionKitsun, setAutorizacionKitsun] = useState<AutorizacionDelIngreso | null>(null)
+  const [esperandoKitsun, setEsperandoKitsun] = useState(false)
   const [doctors, setDoctors] = useState<Doctor[]>([])
   const [insurances, setInsurances] = useState<Insurance[]>([])
   const [sendMethods, setSendMethods] = useState<SendMethod[]>([])
@@ -670,6 +677,7 @@ export default function IngresoPage() {
       derivacion_amount: pricingConfig?.derivacion_amount || "0.00",
     })
     setCoseguroAmount("")
+    setAutorizacionKitsun(null)
   }
 
   const handleReset = () => {
@@ -697,6 +705,7 @@ export default function IngresoPage() {
     })
     setCoseguroAmount("")
     setUnplannedTransactions([])
+    setAutorizacionKitsun(null)
     borrador.borrar()
   }
 
@@ -742,6 +751,9 @@ export default function IngresoPage() {
       setExtraAmounts(s.extraAmounts)
       setCoseguroAmount(s.coseguroAmount)
       setUnplannedTransactions(s.unplannedTransactions)
+      // El deshacer se llevó la preautorización del protocolo; la autorización
+      // sigue emitida en Kitsun y vuelve a viajar cuando se cree de nuevo.
+      setAutorizacionKitsun(s.autorizacionKitsun)
 
       setSuccessData(null)
       toast.success("Protocolo deshecho", {
@@ -944,8 +956,59 @@ export default function IngresoPage() {
     return map
   }, [quote])
 
+  // AUTORIZAR EN KITSUN ANTES DE CREAR
+  // ==================================
+  // El pedido sale de lo que hay en el formulario. Lo que vuelve tilda la
+  // tabla (lo que Kitsun autorizó queda cubierto, lo que rechazó, particular),
+  // pone la preautorización completa y propone el coseguro. La secretaria lo
+  // revisa y crea el protocolo como siempre.
+  const armarPedidoDeKitsun = async (): Promise<PedidoKitsun> => {
+    if (!selectedInsurance) throw new Error("Elegí la obra social.")
+    if (!affiliateNumber.trim()) throw new Error("Falta el número de afiliado.")
+    if (selectedAnalyses.length === 0) throw new Error("Cargá los análisis antes de autorizar.")
+    const respuesta = await apiRequest(PROTOCOL_ENDPOINTS.KITSUN_PEDIDO_DE_INGRESO, {
+      method: "POST",
+      body: {
+        insurance: selectedInsurance.id,
+        doctor: selectedDoctor?.id ?? null,
+        affiliate_number: affiliateNumber.trim(),
+        analyses: selectedAnalyses.map((a) => a.id),
+      },
+    })
+    if (!respuesta.ok) {
+      throw new Error(await readApiError(respuesta, "No se pudo preparar el pedido para Kitsun"))
+    }
+    return (await respuesta.json()) as PedidoKitsun
+  }
+
+  const alVolverDeKitsun = async (resultado: ResultadoKitsun, pedido: PedidoKitsun) => {
+    const decision = autorizadosSegunKitsun(pedido, resultado)
+    setSelectedAnalyses((previos) =>
+      previos.map((a) => (decision.has(a.id) ? { ...a, is_authorized: decision.get(a.id) === true } : a)),
+    )
+    if (shouldShowPreauth) setPreauthStatus("completa")
+    const coseguro = Number.parseFloat(resultado.coseguro ?? "")
+    if (shouldChargeCoseguro && coseguro > 0) setCoseguroAmount(coseguro.toFixed(2))
+    setAutorizacionKitsun({ pedido, resultado })
+
+    const autorizados = [...decision.values()].filter(Boolean).length
+    const particulares = decision.size - autorizados
+    toast.success(
+      particulares
+        ? `Kitsun autorizó ${autorizados} y ${particulares} quedan particulares.`
+        : `Kitsun autorizó ${autorizados === 1 ? "el análisis" : `los ${autorizados} análisis`}.`,
+      { description: "Revisá la tabla y creá el protocolo." },
+    )
+  }
+
   const handleCreateProtocol = async (decision?: "redondear" | "justo") => {
     if (creandoProtocolo.current) return
+    if (esperandoKitsun) {
+      toast.error("Esperá a que termine la autorización en Kitsun", {
+        description: "O tocá «Dejar» para crear el protocolo sin ella.",
+      })
+      return
+    }
     const missing: string[] = []
     if (!currentPatient) missing.push("paciente")
     if (!selectedDoctor) missing.push("médico")
@@ -1079,6 +1142,10 @@ export default function IngresoPage() {
         protocolData.pagos_input = pagosInput
       }
 
+      if (autorizacionKitsun && selectedInsurance?.kitsun_integracion) {
+        protocolData.autorizacion_kitsun = autorizacionKitsun.resultado
+      }
+
       const cleanedUnplanned = unplannedTransactions
         .map((t) => ({
           kind: t.kind,
@@ -1161,6 +1228,7 @@ export default function IngresoPage() {
           extraAmounts,
           coseguroAmount,
           unplannedTransactions,
+          autorizacionKitsun,
         },
       })
       toast.success("Protocolo creado exitosamente")
@@ -1311,6 +1379,24 @@ export default function IngresoPage() {
               onExtraAmountsChange={setExtraAmounts}
               onCoseguroChange={setCoseguroAmount}
               onUnplannedTransactionsChange={setUnplannedTransactions}
+              kitsun={
+                selectedInsurance?.kitsun_integracion && !treatAsPrivate ? (
+                  <KitsunDelIngreso
+                    autorizacion={autorizacionKitsun}
+                    falta={
+                      !affiliateNumber.trim()
+                        ? "el número de afiliado"
+                        : selectedAnalyses.length === 0
+                          ? "los análisis"
+                          : null
+                    }
+                    armarPedido={armarPedidoDeKitsun}
+                    alVolver={alVolverDeKitsun}
+                    onOcupado={setEsperandoKitsun}
+                    onQuitar={() => setAutorizacionKitsun(null)}
+                  />
+                ) : null
+              }
             />
           </div>
 

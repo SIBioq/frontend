@@ -2,6 +2,8 @@
 // TIPOS CENTRALIZADOS - SISTEMA DE LABORATORIO
 // ============================================================================
 
+import type { ResultadoKitsun } from "@/lib/puente-kitsun"
+
 // Tipos base del sistema
 export interface BaseEntity {
   id: number
@@ -1016,6 +1018,8 @@ export interface CreateProtocolInput {
   derivacion_amount_override?: string
   details: ProtocolDetailInput[]
   unplanned_transactions_input?: UnplannedTransactionInput[]
+  /** Lo que autorizó Kitsun desde el ingreso, antes de crear el protocolo. */
+  autorizacion_kitsun?: ResultadoKitsun
 }
 
 export interface Signature {
