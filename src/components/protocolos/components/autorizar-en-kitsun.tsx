@@ -162,7 +162,7 @@ export function BotonKitsun({
     return (
       <p className="flex items-start gap-1.5 py-1 text-xs text-gray-600">
         <Smartphone className="mt-px h-3.5 w-3.5 shrink-0" />
-        Desde el teléfono no es posible autorizar en Kitsun: hace falta la PC, con Chrome y la extensión de SIBIOQ.
+        Desde el teléfono no es posible autorizar en Kitsun: hace falta la PC, con Chrome y la extensión de Labsalud.
       </p>
     )
   }
@@ -170,7 +170,7 @@ export function BotonKitsun({
   if (!extension) {
     return (
       <p className="py-1 text-xs text-gray-500">
-        Para autorizar en Kitsun desde acá hace falta la extensión de SIBIOQ en Chrome.
+        Para autorizar en Kitsun desde acá hace falta la extensión de Labsalud en Chrome.
       </p>
     )
   }
@@ -178,7 +178,7 @@ export function BotonKitsun({
   if (versionMinima && !versionAlMenos(extension, versionMinima)) {
     return (
       <p className="py-1 text-xs text-gray-500">
-        Para autorizar en Kitsun desde acá hay que actualizar la extensión de SIBIOQ (tiene la {extension}, hace falta
+        Para autorizar en Kitsun desde acá hay que actualizar la extensión de Labsalud (tiene la {extension}, hace falta
         la {versionMinima}).
       </p>
     )
