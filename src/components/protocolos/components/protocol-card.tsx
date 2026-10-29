@@ -71,7 +71,7 @@ import { EnviarInformeDialog } from "./dialogs/enviar-informe-dialog"
 import { cuerpoDelDestino, type DestinoElegido } from "@/lib/destino-del-envio"
 import { nombreDelPdf } from "@/lib/nombre-del-pdf"
 
-interface ProtocolDetailResponse {
+export interface ProtocolDetailResponse {
   id: number
   patient: {
     id: number
@@ -1094,6 +1094,18 @@ export function ProtocolCard({
     }
   }
 
+  // Lo autorizado ya viene marcado en el protocolo que devuelve el backend.
+  const handleAutorizadoEnKitsun = useCallback((protocolo: ProtocolDetailResponse) => {
+    setProtocolDetail(protocolo)
+    setLiveStatus(protocolo.status)
+    setProtocolDetails((prev) =>
+      prev.map((d) => {
+        const fila = protocolo.details.find((x) => x.id === d.id)
+        return fila ? { ...d, is_authorized: fila.is_authorized } : d
+      }),
+    )
+  }, [])
+
   const handleAnalysisDialogClose = async (open: boolean) => {
     setAnalysisDialogOpen(open)
     if (!open) {
@@ -1585,6 +1597,7 @@ export function ProtocolCard({
           onHistory={() => setHistoryDialogOpen(true)}
           onUnplanned={handleOpenUnplanned}
           onToggleAuthorization={handleToggleAuthorization}
+          onAutorizadoEnKitsun={handleAutorizadoEnKitsun}
           updatingDetailId={updatingDetailId}
           onQuitarAnalisis={handleQuitarAnalisis}
           onAgregarAnalisis={() => setAgregarAnalisisAbierto(true)}

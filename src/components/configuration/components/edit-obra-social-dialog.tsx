@@ -36,6 +36,8 @@ interface FormData {
   charges_material_descartable: boolean
   charges_derivacion: boolean
   requires_preauthorization: boolean
+  /** Id de la obra social en Kitsun (APROSS = 15). Vacío: no se autoriza ahí. */
+  kitsun_integracion: string
   a_reintegro: boolean
   descuento_desde_ub: string
   descuento_porcentaje_a_cobrar: string
@@ -70,6 +72,7 @@ export function EditObraSocialDialog({ open, onOpenChange, obraSocial, onSuccess
     charges_material_descartable: false,
     charges_derivacion: false,
     requires_preauthorization: false,
+    kitsun_integracion: "",
   a_reintegro: false,
     descuento_desde_ub: "",
     descuento_porcentaje_a_cobrar: "",
@@ -95,6 +98,7 @@ export function EditObraSocialDialog({ open, onOpenChange, obraSocial, onSuccess
         charges_material_descartable: obraSocial.charges_material_descartable ?? false,
         charges_derivacion: obraSocial.charges_derivacion ?? false,
         requires_preauthorization: obraSocial.requires_preauthorization ?? false,
+        kitsun_integracion: obraSocial.kitsun_integracion != null ? String(obraSocial.kitsun_integracion) : "",
         chooses_billing_entity: obraSocial.chooses_billing_entity ?? false,
         a_reintegro: obraSocial.a_reintegro ?? false,
         descuento_desde_ub: obraSocial.descuento_desde_ub ?? "0.00",
@@ -170,6 +174,12 @@ export function EditObraSocialDialog({ open, onOpenChange, obraSocial, onSuccess
     }
     if (formData.requires_preauthorization !== (obraSocial.requires_preauthorization ?? false)) {
       changes.requires_preauthorization = formData.requires_preauthorization
+    }
+    const kitsunActual = obraSocial.kitsun_integracion != null ? String(obraSocial.kitsun_integracion) : ""
+    if (formData.kitsun_integracion.trim() !== kitsunActual) {
+      changes.kitsun_integracion = formData.kitsun_integracion.trim()
+        ? Number.parseInt(formData.kitsun_integracion, 10)
+        : null
     }
     if (formData.chooses_billing_entity !== (obraSocial.chooses_billing_entity ?? false)) {
       changes.chooses_billing_entity = formData.chooses_billing_entity
@@ -415,6 +425,26 @@ export function EditObraSocialDialog({ open, onOpenChange, obraSocial, onSuccess
                   id="requires_preauthorization"
                   checked={formData.requires_preauthorization}
                   onCheckedChange={(checked) => handleSwitchChange("requires_preauthorization", checked)}
+                />
+              </div>
+              {/* Con este número el protocolo ofrece «Autorizar en Kitsun» y
+                  la extensión sabe a qué pantalla de Kitsun ir. */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <Label htmlFor="kitsun_integracion">Id en Kitsun</Label>
+                  <p className="text-xs text-gray-500">
+                    El número de esta obra social en Kitsun (APROSS es el 15). Vacío si no se autoriza ahí.
+                  </p>
+                </div>
+                <Input
+                  id="kitsun_integracion"
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputMode="numeric"
+                  className="w-20 shrink-0"
+                  value={formData.kitsun_integracion}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, kitsun_integracion: e.target.value }))}
                 />
               </div>
               <div className="flex items-center justify-between gap-3">

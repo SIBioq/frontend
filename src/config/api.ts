@@ -167,6 +167,10 @@ export const PROTOCOL_ENDPOINTS = {
    */
   LO_DE_LA_ULTIMA_VEZ: (patientId: number) =>
     buildApiUrl(`/protocols/protocols/lo-de-la-ultima-vez/?patient=${patientId}`),
+  /** Lo que la extensión carga en Kitsun: afiliado, matrícula y códigos. */
+  KITSUN_PEDIDO: (id: number) => buildApiUrl(`/protocols/protocols/${id}/kitsun/`),
+  /** Lo que autorizó Kitsun, de vuelta al protocolo. */
+  KITSUN_AUTORIZACION: (id: number) => buildApiUrl(`/protocols/protocols/${id}/autorizacion-kitsun/`),
   REPORT_BATCH: buildApiUrl("/protocols/protocols/report-batch/"),
   REGULARIZE_BALANCE: (id: number) => buildApiUrl(`/protocols/protocols/${id}/regularize-balance/`),
   UNCANCEL: (id: number) => buildApiUrl(`/protocols/protocols/${id}/uncancel/`),
