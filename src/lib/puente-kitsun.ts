@@ -108,6 +108,18 @@ export function autorizadosSegunKitsun(pedido: PedidoKitsun, resultado: Resultad
   return decision
 }
 
+/**
+ * Si es un teléfono o una tableta. Ahí no hay extensiones de Chrome, así que
+ * Kitsun no se puede completar desde SIBIOQ.
+ */
+export function esTelefono(): boolean {
+  const datos = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData
+  if (datos?.mobile) return true
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) return true
+  // El iPad se presenta como Mac; lo delata la pantalla táctil.
+  return /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1
+}
+
 /** La versión de la extensión instalada, o null si no está. */
 export function versionDeLaExtension(): string | null {
   return document.documentElement.dataset.sibioqKitsun || null

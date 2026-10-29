@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
-import { ExternalLink, Loader2 } from "lucide-react"
+import { ExternalLink, Loader2, Smartphone } from "lucide-react"
 
 import { Button } from "../../ui/button"
 import { useApi } from "@/hooks/use-api"
@@ -10,6 +10,7 @@ import { PROTOCOL_ENDPOINTS, TOAST_DURATION } from "@/config/api"
 import { getErrorMessage, readApiError } from "@/lib/api-error"
 import {
   escucharLaExtension,
+  esTelefono,
   pedirAutorizacion,
   versionAlMenos,
   versionDeLaExtension,
@@ -60,6 +61,7 @@ export function BotonKitsun({
   className,
 }: BotonKitsunProps) {
   const [extension, setExtension] = useState<string | null>(() => versionDeLaExtension())
+  const [telefono] = useState(esTelefono)
   const [paso, setPaso] = useState<Paso>("libre")
   const acuse = useRef<number | null>(null)
   const pedidoEnCurso = useRef<PedidoKitsun | null>(null)
@@ -126,6 +128,20 @@ export function BotonKitsun({
     }
   }, [clave])
 
+  /** Le pasa el pedido a la extensión; si no acusa recibo, no está escuchando. */
+  const mandar = (pedido: PedidoKitsun) => {
+    if (acuse.current !== null) window.clearTimeout(acuse.current)
+    pedirAutorizacion(pedido)
+    acuse.current = window.setTimeout(() => {
+      acuse.current = null
+      pedidoEnCurso.current = null
+      setPaso("libre")
+      toast.error("La extensión de Kitsun no respondió. Recargá esta página y probá de nuevo.", {
+        duration: TOAST_DURATION,
+      })
+    }, ESPERA_DEL_ACUSE_MS)
+  }
+
   const autorizar = async () => {
     setPaso("pidiendo")
     try {
@@ -135,19 +151,20 @@ export function BotonKitsun({
       }
       pedidoEnCurso.current = pedido
       setPaso("en-kitsun")
-      pedirAutorizacion(pedido)
-      acuse.current = window.setTimeout(() => {
-        acuse.current = null
-        pedidoEnCurso.current = null
-        setPaso("libre")
-        toast.error("La extensión de Kitsun no respondió. Recargá esta página y probá de nuevo.", {
-          duration: TOAST_DURATION,
-        })
-      }, ESPERA_DEL_ACUSE_MS)
+      mandar(pedido)
     } catch (error) {
       setPaso("libre")
       toast.error(getErrorMessage(error, "No se pudo preparar el pedido para Kitsun"), { duration: TOAST_DURATION })
     }
+  }
+
+  if (telefono) {
+    return (
+      <p className="flex items-start gap-1.5 py-1 text-xs text-gray-600">
+        <Smartphone className="mt-px h-3.5 w-3.5 shrink-0" />
+        Desde el teléfono no es posible autorizar en Kitsun: hace falta la PC, con Chrome y la extensión de SIBIOQ.
+      </p>
+    )
   }
 
   if (!extension) {
@@ -177,16 +194,28 @@ export function BotonKitsun({
             : "Completá el token y los datos que faltan en la pestaña de Kitsun."}
         </div>
         {paso === "en-kitsun" && (
-          <button
-            type="button"
-            className="shrink-0 font-medium underline-offset-2 hover:underline"
-            onClick={() => {
-              pedidoEnCurso.current = null
-              setPaso("libre")
-            }}
-          >
-            Dejar
-          </button>
+          <div className="flex shrink-0 gap-3">
+            {/* Por si se cerró la pestaña de Kitsun o el panel no apareció
+                (por ejemplo, después de iniciar sesión): la vuelve a abrir con
+                el mismo pedido. */}
+            <button
+              type="button"
+              className="font-medium underline-offset-2 hover:underline"
+              onClick={() => pedidoEnCurso.current && mandar(pedidoEnCurso.current)}
+            >
+              Abrir Kitsun
+            </button>
+            <button
+              type="button"
+              className="font-medium underline-offset-2 hover:underline"
+              onClick={() => {
+                pedidoEnCurso.current = null
+                setPaso("libre")
+              }}
+            >
+              Dejar
+            </button>
+          </div>
         )}
       </div>
     )
