@@ -12,10 +12,12 @@ import { SignaturesManagement } from "./signatures-management"
 import { BillingManagement } from "./billing-management"
 import { MontosFijosManagement } from "./montos-fijos-management"
 import { MacrosManagement } from "./macros-management"
+import { AutorizacionesManagement } from "./autorizaciones-management"
 
 const CONFIG_TABS = [
   "medicos",
   "obras-sociales",
+  "autorizaciones",
   "nomencladores",
   "analisis",
   "macros",
@@ -64,7 +66,7 @@ export default function ConfigurationPage() {
         <div className="mb-5">
           <h1 className="text-xl font-bold text-gray-800 md:text-2xl">Configuración del sistema</h1>
           <p className="text-sm text-gray-500">
-            Catálogos, nomencladores, macros de carga, montos fijos, firmas y auditoría.
+            Catálogos, autorizaciones, nomencladores, macros de carga, montos fijos, firmas y auditoría.
           </p>
         </div>
 
@@ -72,6 +74,7 @@ export default function ConfigurationPage() {
           <TabsList className="mb-6 flex h-auto w-full flex-wrap justify-start gap-2 rounded-none border-0 bg-transparent p-0">
             <TabsTrigger value="medicos" className={tabClass}>Médicos</TabsTrigger>
             <TabsTrigger value="obras-sociales" className={tabClass}>Obras Sociales</TabsTrigger>
+            <TabsTrigger value="autorizaciones" className={tabClass}>Autorizaciones</TabsTrigger>
             <TabsTrigger value="nomencladores" className={tabClass}>Nomencladores</TabsTrigger>
             <TabsTrigger value="analisis" className={tabClass}>Análisis</TabsTrigger>
             <TabsTrigger value="macros" className={tabClass}>Macros</TabsTrigger>
@@ -87,6 +90,10 @@ export default function ConfigurationPage() {
 
           <TabsContent value="obras-sociales" className="min-w-0">
             <ObrasSocialesManagement />
+          </TabsContent>
+
+          <TabsContent value="autorizaciones" className="min-w-0">
+            <AutorizacionesManagement />
           </TabsContent>
 
           <TabsContent value="nomencladores" className="min-w-0">

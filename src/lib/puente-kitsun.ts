@@ -8,7 +8,7 @@
  * El contrato está repetido en `kitsun-extension/src/contrato.js`: si cambia uno,
  * cambia el otro.
  *
- *   página → extensión   { canal, de: "pagina", tipo: "autorizar", pedido }
+ *   página → extensión   { canal, de: "pagina", tipo: "autorizar", pedido, credenciales? }
  *   extensión → página   { canal, de: "extension", tipo: "lista", version }
  *                        { canal, de: "extension", tipo: "recibido" | "cancelado", protocolo }
  *                        { canal, de: "extension", tipo: "error", protocolo, mensaje }
@@ -19,6 +19,11 @@
  *
  * La extensión no tiene credenciales de SIBIOQ: el resultado vuelve a la
  * página, y es la página la que lo manda al backend con su sesión.
+ *
+ * `credenciales` son el usuario y la clave de Kitsun del laboratorio
+ * (Configuración › Autorizaciones), para que la extensión inicie sesión sola.
+ * Van sólo si la extensión los sabe usar (`VERSION_CON_LOGIN`) y no se guardan
+ * en la página.
  */
 
 export const CANAL_KITSUN = "sibioq-kitsun"
@@ -26,7 +31,15 @@ export const CANAL_KITSUN = "sibioq-kitsun"
 /** Desde esta versión la extensión acepta pedidos de un ingreso sin crear. */
 export const VERSION_PARA_EL_INGRESO = "0.2.0"
 
+/** Desde esta versión la extensión inicia sesión en Kitsun con las credenciales. */
+export const VERSION_CON_LOGIN = "0.5.0"
+
 export type ClaveKitsun = number | `ingreso-${string}`
+
+export interface CredencialesKitsun {
+  usuario: string
+  clave: string
+}
 
 /**
  * Lo que devuelven `GET /protocols/protocols/<id>/kitsun/` y, desde el
@@ -125,8 +138,11 @@ export function versionDeLaExtension(): string | null {
   return document.documentElement.dataset.sibioqKitsun || null
 }
 
-export function pedirAutorizacion(pedido: PedidoKitsun) {
-  window.postMessage({ canal: CANAL_KITSUN, de: "pagina", tipo: "autorizar", pedido }, window.location.origin)
+export function pedirAutorizacion(pedido: PedidoKitsun, credenciales: CredencialesKitsun | null = null) {
+  window.postMessage(
+    { canal: CANAL_KITSUN, de: "pagina", tipo: "autorizar", pedido, ...(credenciales ? { credenciales } : {}) },
+    window.location.origin,
+  )
 }
 
 /**

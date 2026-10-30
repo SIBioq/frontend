@@ -97,6 +97,12 @@ export const MEDICAL_ENDPOINTS = {
   INSURANCES_IMPORT: buildApiUrl("/medicale/insurances/importar-planilla/"),
   /** Baja las obras sociales en la MISMA planilla que come el importador. */
   INSURANCES_EXPORT: buildApiUrl("/medicale/insurances/exportar-planilla/"),
+  /** Configuración › Autorizaciones: Kitsun y las obras sociales que se autorizan ahí. */
+  PAGINAS_DE_AUTORIZACION: buildApiUrl("/medicale/paginas-de-autorizacion/"),
+  PAGINA_DE_AUTORIZACION: (tipo: string) => buildApiUrl(`/medicale/paginas-de-autorizacion/${tipo}/`),
+  /** POST: usuario y clave en claro, para que la extensión inicie sesión. Queda auditado. */
+  CREDENCIALES_DE_AUTORIZACION: (tipo: string) =>
+    buildApiUrl(`/medicale/paginas-de-autorizacion/${tipo}/credenciales/`),
 } as const
 
 export const CATALOG_ENDPOINTS = {
