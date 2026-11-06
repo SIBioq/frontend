@@ -51,8 +51,11 @@ const CLAVE_DE_LA_FORMA = "labsalud:forma-de-la-navbar"
  */
 const ANCHO_DE_ESCRITORIO = 791
 
-/** Cuánto tarda el menú de usuario en cerrarse. Es su propia transición. */
-export const MS_DEL_MENU = 200
+/**
+ * Cuánto tarda el menú de usuario en cerrarse: la gota espera 60 ms a que el
+ * contenido empiece a irse y se repliega en 200 (ver `useGotaDelMenu`).
+ */
+export const MS_DEL_MENU = 260
 /** Cuánto tardan la navbar y el contenido en irse de la pantalla. */
 export const MS_DE_LA_SALIDA = 500
 

@@ -1,12 +1,13 @@
 "use client"
 
-import { forwardRef, useEffect, useRef, type KeyboardEvent, type MouseEvent } from "react"
+import { forwardRef, useCallback, useEffect, useRef, type KeyboardEvent, type MouseEvent, type RefObject } from "react"
 import { Link } from "react-router-dom"
 import { LogOut } from "lucide-react"
 
 import useAuth from "@/contexts/auth-context"
 import { getVisibleUserMenuItems } from "@/config/user-menu-items"
 import { SessionNotificationToggle } from "@/components/session-notification-toggle"
+import { useGotaDelMenu } from "@/hooks/use-gota-del-menu"
 import type { User } from "@/types"
 
 /**
@@ -98,20 +99,40 @@ interface MenuDeUsuarioProps {
   conTeclado: boolean
   onCerrar: (devolverFoco?: boolean) => void
   onCerrarSesion: () => void
+  /** La barra de la que cuelga: se deforma para abrir el menú. */
+  barra: RefObject<HTMLElement | null>
+  /** Radio de las esquinas de abajo de la barra. */
+  radioDeLaBarra: number
 }
 
+/** La sombra de la barra (`shadow-lg`), para la silueta: un SVG no tiene `box-shadow`. */
+const SOMBRA_DE_LA_SILUETA = "drop-shadow(0 8px 10px rgb(0 0 0 / 0.08)) drop-shadow(0 3px 4px rgb(0 0 0 / 0.07))"
+
 /**
- * El menú, como parte de la barra: baja pegado al borde derecho, del mismo
- * blanco y sin línea de por medio. Abre en 200 ms creciendo hacia abajo, con
- * los ítems entrando de a uno (20 ms entre cada uno); cierra en 150 ms. En el
+ * El menú, como parte de la barra: la barra se deforma y le crece una gota
+ * hacia abajo en el borde derecho, como en el panel de AVIZOR (ver
+ * `useGotaDelMenu`). La forma la pinta una silueta SVG detrás de la barra y del
+ * menú; la caja del menú es transparente y sólo lleva el contenido. En el
  * celular va a todo el ancho, con ítems de 48 px.
  */
 export const MenuDeUsuario = forwardRef<HTMLDivElement, MenuDeUsuarioProps>(function MenuDeUsuario(
-  { id, abierto, celular, conTeclado, onCerrar, onCerrarSesion },
+  { id, abierto, celular, conTeclado, onCerrar, onCerrarSesion, barra, radioDeLaBarra },
   ref,
 ) {
   const { user, hasPermission } = useAuth()
   const lista = useRef<HTMLDivElement>(null)
+  const caja = useRef<HTMLDivElement | null>(null)
+  const { svg, trazo } = useGotaDelMenu({ abierto, barra, menu: caja, radio: radioDeLaBarra })
+
+  // La caja la usan la barra (clic afuera) y la gota (medir y animar).
+  const refDeLaCaja = useCallback(
+    (el: HTMLDivElement | null) => {
+      caja.current = el
+      if (typeof ref === "function") ref(el)
+      else if (ref) ref.current = el
+    },
+    [ref],
+  )
 
   useEffect(() => {
     if (!abierto || !conTeclado) return
@@ -139,39 +160,28 @@ export const MenuDeUsuario = forwardRef<HTMLDivElement, MenuDeUsuarioProps>(func
   }
 
   const alto = celular ? "min-h-12 text-[15px]" : "min-h-10 text-sm"
-  // Entran de a uno al abrir; al cerrar se van todos juntos.
-  const entrada = (i: number) => ({
-    transitionDelay: abierto ? `${60 + i * 20}ms, ${60 + i * 20}ms, 0ms` : "0ms",
-  })
-  const claseDeItem = `flex w-full items-center gap-3 rounded-lg px-3 text-left text-gray-700 no-underline outline-none transition-[opacity,transform,background-color] duration-100 hover:bg-slate-100 focus-visible:bg-slate-100 motion-reduce:transition-none ${alto} ${
-    abierto ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
-  }`
+  // La entrada de a uno y la salida las anima `useGotaDelMenu`.
+  const claseDeItem = `flex w-full items-center gap-3 rounded-lg px-3 text-left text-gray-700 no-underline outline-none transition-colors duration-100 hover:bg-slate-100 focus-visible:bg-slate-100 ${alto}`
 
   return (
-    <div
-      ref={ref}
-      id={id}
-      // `inert` cerrado: sigue en el DOM para poder animar, pero no se tabula.
-      inert={!abierto}
-      className={`absolute top-full z-40 grid rounded-b-2xl bg-white shadow-[0_10px_15px_-3px_rgba(0,0,0,.1),0_4px_6px_-4px_rgba(0,0,0,.1)] [clip-path:inset(0_-24px_-24px_-24px)] motion-reduce:transition-none ${
-        celular ? "inset-x-0" : "right-0 w-60"
-      } ${
-        abierto
-          ? "visible grid-rows-[1fr] transition-[grid-template-rows] duration-200 ease-out"
-          : "invisible grid-rows-[0fr] transition-[grid-template-rows,visibility] duration-150 ease-in"
-      }`}
-    >
-      {/* La curva hacia adentro donde el menú sale de la barra: el blanco
-          fluye en vez de cortar en ángulo. */}
-      {!celular ? (
-        <span
-          aria-hidden="true"
-          className={`absolute -left-4 top-0 h-4 w-4 bg-[radial-gradient(circle_at_0_100%,transparent_15.5px,#fff_16px)] transition-opacity duration-100 ${
-            abierto ? "opacity-100 delay-[60ms]" : "opacity-0"
-          }`}
-        />
-      ) : null}
-      <div className="min-h-0 overflow-hidden">
+    <>
+      {/* La silueta: barra + gota en un solo trazo, detrás de los dos. */}
+      <svg
+        ref={svg}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 -z-10 overflow-visible"
+        style={{ filter: SOMBRA_DE_LA_SILUETA }}
+      >
+        <path ref={trazo} fill="#fff" />
+      </svg>
+      <div
+        ref={refDeLaCaja}
+        id={id}
+        // `inert` cerrado: sigue en el DOM para poder medir y animar, pero no
+        // se tabula. La visibilidad la maneja `useGotaDelMenu`.
+        inert={!abierto}
+        className={`absolute top-full z-40 ${celular ? "inset-x-0" : "right-0 w-60"}`}
+      >
         <div
           ref={lista}
           role="menu"
@@ -179,13 +189,13 @@ export const MenuDeUsuario = forwardRef<HTMLDivElement, MenuDeUsuarioProps>(func
           onKeyDown={alTeclear}
           className={`flex flex-col gap-0.5 p-2 ${celular ? "max-h-[70dvh] overflow-y-auto overscroll-contain" : ""}`}
         >
-          <div className="px-3 pb-2.5 pt-1.5" style={entrada(0)}>
+          <div className="px-3 pb-2.5 pt-1.5">
             <p className="m-0 truncate text-sm font-medium text-gray-900">
               {[user.first_name, user.last_name].filter(Boolean).join(" ") || user.username}
             </p>
             <p className="m-0 truncate text-xs text-gray-500">{user.username}</p>
           </div>
-          {items.map(({ id: clave, to, label, icon: Icono }, i) => (
+          {items.map(({ id: clave, to, label, icon: Icono }) => (
             <Link
               key={clave}
               to={to}
@@ -193,7 +203,6 @@ export const MenuDeUsuario = forwardRef<HTMLDivElement, MenuDeUsuarioProps>(func
               data-item=""
               onClick={() => onCerrar()}
               className={claseDeItem}
-              style={entrada(i + 1)}
             >
               <Icono className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
               <span>{label}</span>
@@ -203,7 +212,6 @@ export const MenuDeUsuario = forwardRef<HTMLDivElement, MenuDeUsuarioProps>(func
           <SessionNotificationToggle
             itemDeMenu
             onDone={() => onCerrar()}
-            style={entrada(items.length + 1)}
             className={`${claseDeItem} !space-x-0 !px-3 !py-0`}
           />
           <button
@@ -212,13 +220,12 @@ export const MenuDeUsuario = forwardRef<HTMLDivElement, MenuDeUsuarioProps>(func
             data-item=""
             onClick={onCerrarSesion}
             className={`${claseDeItem} !text-red-700 hover:!bg-red-50 focus-visible:!bg-red-50`}
-            style={entrada(items.length + 2)}
           >
             <LogOut className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
             <span>Cerrar sesión</span>
           </button>
         </div>
       </div>
-    </div>
+    </>
   )
 })

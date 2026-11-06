@@ -430,6 +430,10 @@ export const Navbar: React.FC = () => {
       conTeclado={abiertoConTeclado}
       onCerrar={cerrarMenuDeUsuario}
       onCerrarSesion={cerrarSesion}
+      barra={barra}
+      // El de las esquinas de abajo de la barra. En el celular, con el menú ☰
+      // abierto, la barra sigue en él sin esquinas.
+      radioDeLaBarra={celular ? (isMobileMenuOpen ? 0 : 8) : 25}
     />
   )
 
@@ -455,7 +459,7 @@ export const Navbar: React.FC = () => {
         // atributo — y `.relative` está después de `.fixed`, así que ganaría
         // siempre y la navbar nunca se despegaría.
         // Cerrando sesión la navbar se va por arriba, entera, después de los
-        // 200ms que tarda el menú de usuario en plegarse (`MS_DEL_MENU`): el
+        // 260ms que tarda el menú de usuario en plegarse (`MS_DEL_MENU`): el
         // menú se cierra primero y la barra se va después, no las dos encima.
         // El `transform` que la mueve es justamente lo que el comentario de
         // acá arriba evita el resto del tiempo, y acá no molesta: los menús y
@@ -463,7 +467,7 @@ export const Navbar: React.FC = () => {
         // adentro al que cambiarle el marco de referencia.
         className={`w-full ${celular ? "px-0" : "px-4"} ${
           cerrandoSesion
-            ? "pointer-events-none -translate-y-full opacity-0 transition-all duration-500 delay-200 ease-in"
+            ? "pointer-events-none -translate-y-full opacity-0 transition-all duration-500 delay-[260ms] ease-in"
             : "transition-[top] duration-300 ease-out"
         } ${isAtTop ? "relative" : "fixed inset-x-0 z-50"}`}
       >
@@ -495,13 +499,10 @@ export const Navbar: React.FC = () => {
         {!celular ? (
           <div
             ref={barra}
-            // La barra y el menú son una sola pieza: al abrir, la esquina de
-            // abajo a la derecha se vuelve recta y el menú baja pegado a ese
-            // borde. Al cerrar, la esquina recién se redondea cuando el menú
-            // terminó de plegarse.
-            className={`relative z-40 mx-4 rounded-bl-[25px] bg-white px-8 py-4 shadow-lg transition-[border-bottom-right-radius] duration-200 ease-out motion-reduce:transition-none ${
-              isUserMenuOpen ? "rounded-br-none delay-0" : "rounded-br-[25px] delay-[120ms]"
-            }`}
+            // La barra y el menú de usuario son una sola pieza: la pinta la
+            // silueta del menú (`useGotaDelMenu`), que se deforma al abrirlo.
+            // El fondo y la sombra de acá son sólo hasta que la silueta se mide.
+            className="relative z-40 mx-4 rounded-b-[25px] bg-white px-8 py-4 shadow-lg"
           >
             {forma === "completa" ? (
               <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
