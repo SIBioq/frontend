@@ -97,6 +97,12 @@ export const MEDICAL_ENDPOINTS = {
   INSURANCES_IMPORT: buildApiUrl("/medicale/insurances/importar-planilla/"),
   /** Baja las obras sociales en la MISMA planilla que come el importador. */
   INSURANCES_EXPORT: buildApiUrl("/medicale/insurances/exportar-planilla/"),
+  /** Configuración › Autorizaciones: Kitsun y las obras sociales que se autorizan ahí. */
+  PAGINAS_DE_AUTORIZACION: buildApiUrl("/medicale/paginas-de-autorizacion/"),
+  PAGINA_DE_AUTORIZACION: (tipo: string) => buildApiUrl(`/medicale/paginas-de-autorizacion/${tipo}/`),
+  /** POST: usuario y clave en claro, para que la extensión inicie sesión. Queda auditado. */
+  CREDENCIALES_DE_AUTORIZACION: (tipo: string) =>
+    buildApiUrl(`/medicale/paginas-de-autorizacion/${tipo}/credenciales/`),
 } as const
 
 export const CATALOG_ENDPOINTS = {
@@ -167,6 +173,12 @@ export const PROTOCOL_ENDPOINTS = {
    */
   LO_DE_LA_ULTIMA_VEZ: (patientId: number) =>
     buildApiUrl(`/protocols/protocols/lo-de-la-ultima-vez/?patient=${patientId}`),
+  /** Lo que la extensión carga en Kitsun: afiliado, matrícula y códigos. */
+  KITSUN_PEDIDO: (id: number) => buildApiUrl(`/protocols/protocols/${id}/kitsun/`),
+  /** Lo que autorizó Kitsun, de vuelta al protocolo. */
+  KITSUN_AUTORIZACION: (id: number) => buildApiUrl(`/protocols/protocols/${id}/autorizacion-kitsun/`),
+  /** El mismo pedido, armado con el formulario de ingreso antes de crear el protocolo. */
+  KITSUN_PEDIDO_DE_INGRESO: buildApiUrl("/protocols/protocols/kitsun-pedido/"),
   REPORT_BATCH: buildApiUrl("/protocols/protocols/report-batch/"),
   REGULARIZE_BALANCE: (id: number) => buildApiUrl(`/protocols/protocols/${id}/regularize-balance/`),
   UNCANCEL: (id: number) => buildApiUrl(`/protocols/protocols/${id}/uncancel/`),

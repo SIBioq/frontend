@@ -17,7 +17,7 @@ export default function Papeles({ datos, posicion }: { datos: Inicio; posicion: 
   const ancho = (n: number) => `${(n / Math.max(1, preauth)) * 100}%`
 
   return (
-    <Bloque tema="papeles" posicion={posicion} className="gap-2.5">
+    <Bloque posicion={posicion} className="gap-2.5">
       <TituloDeBloque tema="papeles" icono={FileWarning}>
         Papeles que faltan
       </TituloDeBloque>

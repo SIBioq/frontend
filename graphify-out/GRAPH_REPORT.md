@@ -1,101 +1,103 @@
-# Graph Report - frontend  (2026-10-17)
+# Graph Report - frontend  (2026-11-06)
 
 ## Corpus Check
-- 396 files · ~294,973 words
+- 402 files · ~301,529 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2558 nodes · 7604 edges · 130 communities (125 shown, 5 thin omitted)
+- 2607 nodes · 7702 edges · 128 communities (123 shown, 5 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 33 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e9e713e2`
+- Built from commit: `50f4b206`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Community 0|Community 0]]
-- [[_COMMUNITY_Community 1|Community 1]]
-- [[_COMMUNITY_Community 2|Community 2]]
-- [[_COMMUNITY_Community 3|Community 3]]
-- [[_COMMUNITY_Community 4|Community 4]]
-- [[_COMMUNITY_Community 5|Community 5]]
-- [[_COMMUNITY_Community 6|Community 6]]
-- [[_COMMUNITY_Community 7|Community 7]]
-- [[_COMMUNITY_Community 8|Community 8]]
-- [[_COMMUNITY_Community 9|Community 9]]
-- [[_COMMUNITY_Community 10|Community 10]]
-- [[_COMMUNITY_Community 11|Community 11]]
-- [[_COMMUNITY_Community 12|Community 12]]
-- [[_COMMUNITY_Community 13|Community 13]]
-- [[_COMMUNITY_Community 14|Community 14]]
-- [[_COMMUNITY_Community 15|Community 15]]
-- [[_COMMUNITY_Community 16|Community 16]]
-- [[_COMMUNITY_Community 17|Community 17]]
-- [[_COMMUNITY_Community 18|Community 18]]
-- [[_COMMUNITY_Community 19|Community 19]]
-- [[_COMMUNITY_Community 20|Community 20]]
-- [[_COMMUNITY_Community 21|Community 21]]
-- [[_COMMUNITY_Community 22|Community 22]]
-- [[_COMMUNITY_Community 23|Community 23]]
-- [[_COMMUNITY_Community 24|Community 24]]
-- [[_COMMUNITY_Community 25|Community 25]]
-- [[_COMMUNITY_Community 26|Community 26]]
-- [[_COMMUNITY_Community 27|Community 27]]
-- [[_COMMUNITY_Community 28|Community 28]]
-- [[_COMMUNITY_Community 29|Community 29]]
-- [[_COMMUNITY_Community 30|Community 30]]
-- [[_COMMUNITY_Community 31|Community 31]]
-- [[_COMMUNITY_Community 32|Community 32]]
-- [[_COMMUNITY_Community 33|Community 33]]
-- [[_COMMUNITY_Community 34|Community 34]]
-- [[_COMMUNITY_Community 35|Community 35]]
+- [[_COMMUNITY_Diálogos y Tarjetas de Protocolo|Diálogos y Tarjetas de Protocolo]]
+- [[_COMMUNITY_Diálogos de Configuración|Diálogos de Configuración]]
+- [[_COMMUNITY_Documentación de Rediseño|Documentación de Rediseño]]
+- [[_COMMUNITY_Tipos Compartidos de la App|Tipos Compartidos de la App]]
+- [[_COMMUNITY_Forma de Pago y Facturación ARCA|Forma de Pago y Facturación ARCA]]
+- [[_COMMUNITY_Primitivas UI (sheet, accordion)|Primitivas UI (sheet, accordion)]]
+- [[_COMMUNITY_Configuración de Análisis y Precios|Configuración de Análisis y Precios]]
+- [[_COMMUNITY_Manejo de Errores de API|Manejo de Errores de API]]
+- [[_COMMUNITY_Dependencias npm|Dependencias npm]]
+- [[_COMMUNITY_Raíz de la App y Ruteo|Raíz de la App y Ruteo]]
+- [[_COMMUNITY_Configuración de Endpoints|Configuración de Endpoints]]
+- [[_COMMUNITY_Diálogos de Reportes y Roles|Diálogos de Reportes y Roles]]
+- [[_COMMUNITY_Enrolamiento de Segundo Factor|Enrolamiento de Segundo Factor]]
+- [[_COMMUNITY_Campos de Formulario|Campos de Formulario]]
+- [[_COMMUNITY_Valores de Referencia y Determinaciones|Valores de Referencia y Determinaciones]]
+- [[_COMMUNITY_Navbar y Menú de Usuario|Navbar y Menú de Usuario]]
+- [[_COMMUNITY_Presentaciones y Gráficos de Facturación|Presentaciones y Gráficos de Facturación]]
+- [[_COMMUNITY_Tarjetas de Perfil y Paciente|Tarjetas de Perfil y Paciente]]
+- [[_COMMUNITY_Búsqueda Global|Búsqueda Global]]
+- [[_COMMUNITY_Caja del Día y Pendientes|Caja del Día y Pendientes]]
+- [[_COMMUNITY_Selección de Análisis en el Ingreso|Selección de Análisis en el Ingreso]]
+- [[_COMMUNITY_Alta de Paciente y DNI|Alta de Paciente y DNI]]
+- [[_COMMUNITY_Avatares de Auditoría y Tablas|Avatares de Auditoría y Tablas]]
+- [[_COMMUNITY_Título de Pestaña y Cola|Título de Pestaña y Cola]]
+- [[_COMMUNITY_Menús Desplegables y Acciones en Lote|Menús Desplegables y Acciones en Lote]]
+- [[_COMMUNITY_Entidades de Facturación|Entidades de Facturación]]
+- [[_COMMUNITY_Filtros de Estado de Protocolo|Filtros de Estado de Protocolo]]
+- [[_COMMUNITY_Almacenamiento de Sesión|Almacenamiento de Sesión]]
+- [[_COMMUNITY_Configuración TypeScript (app)|Configuración TypeScript (app)]]
+- [[_COMMUNITY_Scroll Infinito e Historial|Scroll Infinito e Historial]]
+- [[_COMMUNITY_Contexts|Contexts]]
+- [[_COMMUNITY_Pantalla de Configuración|Pantalla de Configuración]]
+- [[_COMMUNITY_Utilidades|Utilidades]]
+- [[_COMMUNITY_Pantalla de Protocolos|Pantalla de Protocolos]]
+- [[_COMMUNITY_Componentes de la App|Componentes de la App]]
+- [[_COMMUNITY_Tipos Compartidos|Tipos Compartidos]]
 - [[_COMMUNITY_Community 36|Community 36]]
-- [[_COMMUNITY_Community 37|Community 37]]
-- [[_COMMUNITY_Community 38|Community 38]]
-- [[_COMMUNITY_Community 39|Community 39]]
-- [[_COMMUNITY_Community 40|Community 40]]
-- [[_COMMUNITY_Community 41|Community 41]]
-- [[_COMMUNITY_Community 42|Community 42]]
-- [[_COMMUNITY_Community 43|Community 43]]
-- [[_COMMUNITY_Community 44|Community 44]]
-- [[_COMMUNITY_Community 45|Community 45]]
-- [[_COMMUNITY_Community 46|Community 46]]
-- [[_COMMUNITY_Community 47|Community 47]]
+- [[_COMMUNITY_Componentes de la App (2)|Componentes de la App (2)]]
+- [[_COMMUNITY_Validación de Resultados|Validación de Resultados]]
+- [[_COMMUNITY_Componentes de la App (3)|Componentes de la App (3)]]
+- [[_COMMUNITY_Pantalla de Protocolos (2)|Pantalla de Protocolos (2)]]
+- [[_COMMUNITY_Configuración TypeScript (node)|Configuración TypeScript (node)]]
+- [[_COMMUNITY_Componentes de la App (4)|Componentes de la App (4)]]
+- [[_COMMUNITY_Configuración shadcnui|Configuración shadcn/ui]]
+- [[_COMMUNITY_Pantalla de Configuración (2)|Pantalla de Configuración (2)]]
+- [[_COMMUNITY_Permisos de Configuración de la API|Permisos de Configuración de la API]]
+- [[_COMMUNITY_Componentes Compartidos|Componentes Compartidos]]
+- [[_COMMUNITY_Componentes UI Base|Componentes UI Base]]
 - [[_COMMUNITY_Community 48|Community 48]]
-- [[_COMMUNITY_Community 49|Community 49]]
-- [[_COMMUNITY_Community 50|Community 50]]
+- [[_COMMUNITY_Ingreso de Pacientes|Ingreso de Pacientes]]
+- [[_COMMUNITY_Hooks de Datos|Hooks de Datos]]
 - [[_COMMUNITY_Community 51|Community 51]]
-- [[_COMMUNITY_Community 52|Community 52]]
+- [[_COMMUNITY_Dependencias npm|Dependencias npm]]
 - [[_COMMUNITY_Community 53|Community 53]]
-- [[_COMMUNITY_Community 54|Community 54]]
-- [[_COMMUNITY_Community 55|Community 55]]
-- [[_COMMUNITY_Community 56|Community 56]]
-- [[_COMMUNITY_Community 57|Community 57]]
-- [[_COMMUNITY_Community 58|Community 58]]
-- [[_COMMUNITY_Community 59|Community 59]]
+- [[_COMMUNITY_Componentes UI Base (3)|Componentes UI Base (3)]]
+- [[_COMMUNITY_Utilidades (5)|Utilidades (5)]]
+- [[_COMMUNITY_Utilidades (6)|Utilidades (6)]]
+- [[_COMMUNITY_Pantalla de Configuración (3)|Pantalla de Configuración (3)]]
+- [[_COMMUNITY_Pantalla de Configuración (4)|Pantalla de Configuración (4)]]
+- [[_COMMUNITY_Utilidades (7)|Utilidades (7)]]
 - [[_COMMUNITY_Community 60|Community 60]]
-- [[_COMMUNITY_Community 61|Community 61]]
-- [[_COMMUNITY_Community 62|Community 62]]
+- [[_COMMUNITY_Dependencias npm (2)|Dependencias npm (2)]]
+- [[_COMMUNITY_Hooks de Datos (2)|Hooks de Datos (2)]]
 - [[_COMMUNITY_Community 63|Community 63]]
-- [[_COMMUNITY_Community 66|Community 66]]
-- [[_COMMUNITY_Community 67|Community 67]]
-- [[_COMMUNITY_Community 68|Community 68]]
-- [[_COMMUNITY_Community 69|Community 69]]
+- [[_COMMUNITY_Community 64|Community 64]]
+- [[_COMMUNITY_Community 65|Community 65]]
+- [[_COMMUNITY_Pantalla de Protocolos (3)|Pantalla de Protocolos (3)]]
+- [[_COMMUNITY_Pantalla de Protocolos (4)|Pantalla de Protocolos (4)]]
+- [[_COMMUNITY_Pantalla de Protocolos (5)|Pantalla de Protocolos (5)]]
+- [[_COMMUNITY_Utilidades (10)|Utilidades (10)]]
 - [[_COMMUNITY_Community 70|Community 70]]
-- [[_COMMUNITY_Community 71|Community 71]]
+- [[_COMMUNITY_Componentes Compartidos (3)|Componentes Compartidos (3)]]
 - [[_COMMUNITY_Community 72|Community 72]]
-- [[_COMMUNITY_Community 73|Community 73]]
-- [[_COMMUNITY_Community 74|Community 74]]
-- [[_COMMUNITY_Community 76|Community 76]]
-- [[_COMMUNITY_Community 77|Community 77]]
-- [[_COMMUNITY_Community 78|Community 78]]
-- [[_COMMUNITY_Community 79|Community 79]]
-- [[_COMMUNITY_Community 80|Community 80]]
-- [[_COMMUNITY_Community 81|Community 81]]
-- [[_COMMUNITY_Community 84|Community 84]]
-- [[_COMMUNITY_Community 85|Community 85]]
+- [[_COMMUNITY_Hooks de Datos (3)|Hooks de Datos (3)]]
+- [[_COMMUNITY_Componentes Compartidos (4)|Componentes Compartidos (4)]]
+- [[_COMMUNITY_Utilidades (11)|Utilidades (11)]]
+- [[_COMMUNITY_Configuración TypeScript|Configuración TypeScript]]
+- [[_COMMUNITY_Hooks de Datos (4)|Hooks de Datos (4)]]
+- [[_COMMUNITY_Hooks de Datos (5)|Hooks de Datos (5)]]
+- [[_COMMUNITY_Componentes Compartidos (6)|Componentes Compartidos (6)]]
+- [[_COMMUNITY_Tipos Compartidos (2)|Tipos Compartidos (2)]]
+- [[_COMMUNITY_Configuración Vercel|Configuración Vercel]]
+- [[_COMMUNITY_Configuración Vite|Configuración Vite]]
 - [[_COMMUNITY_Community 88|Community 88]]
 - [[_COMMUNITY_Community 89|Community 89]]
 - [[_COMMUNITY_Community 90|Community 90]]
@@ -118,7 +120,6 @@
 - [[_COMMUNITY_Community 107|Community 107]]
 - [[_COMMUNITY_Community 108|Community 108]]
 - [[_COMMUNITY_Community 109|Community 109]]
-- [[_COMMUNITY_Community 111|Community 111]]
 - [[_COMMUNITY_Community 112|Community 112]]
 - [[_COMMUNITY_Community 113|Community 113]]
 - [[_COMMUNITY_Community 114|Community 114]]
@@ -130,7 +131,6 @@
 - [[_COMMUNITY_Community 122|Community 122]]
 - [[_COMMUNITY_Community 123|Community 123]]
 - [[_COMMUNITY_Community 124|Community 124]]
-- [[_COMMUNITY_Community 125|Community 125]]
 - [[_COMMUNITY_Community 126|Community 126]]
 - [[_COMMUNITY_Community 127|Community 127]]
 - [[_COMMUNITY_Community 128|Community 128]]
@@ -138,21 +138,19 @@
 - [[_COMMUNITY_Community 130|Community 130]]
 - [[_COMMUNITY_Community 132|Community 132]]
 - [[_COMMUNITY_Community 133|Community 133]]
-- [[_COMMUNITY_Community 134|Community 134]]
-- [[_COMMUNITY_Community 135|Community 135]]
 - [[_COMMUNITY_Community 136|Community 136]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 193 edges
-2. `useApi()` - 164 edges
+2. `useApi()` - 168 edges
 3. `Button()` - 130 edges
-4. `Input()` - 90 edges
-5. `useToast()` - 69 edges
-6. `formatApiError()` - 68 edges
+4. `Input()` - 91 edges
+5. `useToast()` - 73 edges
+6. `formatApiError()` - 69 edges
 7. `Label()` - 62 edges
 8. `getErrorMessage()` - 61 edges
-9. `useApiQuery()` - 60 edges
-10. `DialogContent()` - 57 edges
+9. `DialogContent()` - 57 edges
+10. `Dialog()` - 56 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Claude Code resume checkpoint (sesión 72af67d5)` --conceptually_related_to--> `Plan de rediseño de UI: lista + página de detalle`  [AMBIGUOUS]
@@ -167,284 +165,292 @@
   doc/facturacion-rediseno-backend-prompt.md → REVISION_ENDPOINTS.md
 
 ## Import Cycles
-- None detected.
+- 3-file cycle: `src/components/protocolos/components/autorizar-en-kitsun.tsx -> src/components/protocolos/components/protocol-card.tsx -> src/components/protocolos/components/protocol-detail-view.tsx -> src/components/protocolos/components/autorizar-en-kitsun.tsx`
 
 ## Hyperedges (group relationships)
 - **Adelgazamiento del payload del listado de protocolos** — doc_backend_changes_ui_redesign_protocol_row_serializer, doc_backend_changes_ui_redesign_payment_info_memoization, doc_backend_changes_ui_redesign_unplanned_transactions_n1, frontend_revision_endpoints_arca_fields_trim, doc_analisis_stats_endpoints_resultados_view_table_slim, doc_backend_changes_ui_redesign_sparse_fieldsets [INFERRED 0.85]
 - **Ciclo de vida de una presentación de facturación** — doc_facturacion_rediseno_backend_prompt_billing_entity, doc_facturacion_rediseno_backend_prompt_presentation_model, doc_facturacion_rediseno_backend_prompt_papers_checklist, doc_facturacion_rediseno_backend_prompt_close_period, doc_facturacion_rediseno_backend_prompt_set_ub_value, doc_facturacion_rediseno_backend_prompt_set_collected, doc_facturacion_rediseno_backend_prompt_reminder_cron_job [EXTRACTED 1.00]
 - **Cola de resultados con progreso cargados/validados** — doc_endpoint_cola_resultados_results_queue_endpoint, doc_endpoint_cola_resultados_results_queue_serializer, doc_endpoint_cola_resultados_protocols_with_loaded_results, doc_backend_changes_ui_redesign_results_queue_progress_counts, doc_analisis_stats_endpoints_resultados_is_loaded_per_analysis, doc_analisis_stats_endpoints_resultados_results_redesign_plan [INFERRED 0.85]
 
-## Communities (130 total, 5 thin omitted)
+## Communities (128 total, 5 thin omitted)
 
-### Community 0 - "Community 0"
+### Community 0 - "Diálogos y Tarjetas de Protocolo"
+Cohesion: 0.10
+Nodes (42): PermissionManagement(), RoleManagement(), MovimientoDeCajaDialog(), AnalysisList(), CambioDeContrasenaObligatorio(), CreateMedicoDialog(), DeleteMedicoDialog(), EditMedicoDialog() (+34 more)
+
+### Community 1 - "Diálogos de Configuración"
 Cohesion: 0.08
-Nodes (53): PermissionManagement(), RoleManagement(), UserManagement(), MovimientoDeCajaDialog(), AnalysisDetailDialog(), AnalysisCatalog, AnalysisList(), AnalysisListProps (+45 more)
+Nodes (50): DialogHeading(), DialogHeadingProps, HistoryList(), ObjectHistoryDialogProps, CampoDecimales(), Props, CreateDeterminationDialogProps, CreateMedicoDialogProps (+42 more)
 
-### Community 1 - "Community 1"
-Cohesion: 0.09
-Nodes (49): DialogHeading(), DialogHeadingProps, HistoryList(), ObjectHistoryDialogProps, CreateMedicoDialogProps, FormData, ValidationState, ExcluirSinResultadoDialogProps (+41 more)
-
-### Community 2 - "Community 2"
+### Community 2 - "Documentación de Rediseño"
 Cohesion: 0.05
 Nodes (64): Claude Code resume checkpoint (sesión 72af67d5), Análisis de estadísticas del inicio, endpoints y rediseño de Resultados, count faltante en InfiniteScrollPagination, Campo is_loaded por análisis en el detalle de protocolo, DNI en search_fields de la lista de pacientes, Rediseño de Resultados: lista + página por protocolo, Listado slim vía ?view=table, Cambios de backend para la UI lista + detalle (+56 more)
 
-### Community 3 - "Community 3"
+### Community 3 - "Tipos Compartidos de la App"
 Cohesion: 0.04
-Nodes (56): AnalysisCategory, AnalysisPanel, ApiResponse, AppConfig, ApplicationInfo, AuditActionType, AuditUser, AvailableAnalysis (+48 more)
+Nodes (50): AnalysisCategory, AnalysisPanel, ApiResponse, AppConfig, AuditActionType, AvailableAnalysis, BaseEntity, DialogProps (+42 more)
 
-### Community 4 - "Community 4"
-Cohesion: 0.10
-Nodes (37): Props, CuentaElegible, FormaDePago(), Props, SelectorDeCuentaProps, BillingEntitySelectProps, CreatePatientDialog(), CreatePatientDialogProps (+29 more)
+### Community 4 - "Forma de Pago y Facturación ARCA"
+Cohesion: 0.08
+Nodes (40): BoardRow, BoardState, STATE_TABS, CreatePatientDialog(), CreatePatientDialogProps, initialValidation, ValidationState, CreatePatientForm() (+32 more)
 
-### Community 5 - "Community 5"
-Cohesion: 0.07
-Nodes (40): CarruselDeslizable(), PaginatedResponse, PaginatedResponse, menosMovimiento(), cn(), AccordionContent(), AccordionItem(), AccordionTrigger() (+32 more)
+### Community 5 - "Primitivas UI (sheet, accordion)"
+Cohesion: 0.06
+Nodes (32): Breadcrumb, DetailLayoutProps, DetailSection(), DetailSectionProps, cn(), AccordionContent(), AccordionItem(), AccordionTrigger() (+24 more)
 
-### Community 6 - "Community 6"
-Cohesion: 0.10
-Nodes (27): AuditAvatars(), Column, DataTable(), ObraSocialCombobox(), ObraSocialDetailDialog(), dniCell(), formatDni(), IconAction() (+19 more)
+### Community 6 - "Configuración de Análisis y Precios"
+Cohesion: 0.09
+Nodes (25): extractErrorMessage(), RoleManagementProps, RoleWithDetails, Column, DataTable(), EditObraSocialDialogProps, FormData, ValidationState (+17 more)
 
-### Community 7 - "Community 7"
-Cohesion: 0.28
-Nodes (8): formatCurrency(), PresentationEarningsChart(), PresentationEarningsChartProps, RANGE_OPTIONS, RangeFilter, SOURCE_OPTIONS, SourceFilter, PresentationSummaryItem
+### Community 7 - "Manejo de Errores de API"
+Cohesion: 0.16
+Nodes (22): Props, CuentaElegible, FormaDePago(), Props, SelectorDeCuentaProps, BatchAction, BillingEntitySelectProps, ValidationState (+14 more)
 
-### Community 8 - "Community 8"
+### Community 8 - "Dependencias npm"
 Cohesion: 0.05
 Nodes (37): dependencies, class-variance-authority, clsx, cmdk, @dnd-kit/core, @dnd-kit/modifiers, @dnd-kit/sortable, @dnd-kit/utilities (+29 more)
 
-### Community 9 - "Community 9"
-Cohesion: 0.07
-Nodes (27): NotFound(), ProtectedRoute(), ProtectedRouteProps, RouteChangeListener(), TituloDePestana(), olvidarLasRecargas(), paginaLazy(), marcarTodoComoViejo() (+19 more)
+### Community 9 - "Raíz de la App y Ruteo"
+Cohesion: 0.06
+Nodes (29): Estado, LimiteDeError, Props, NotFound(), ProtectedRoute(), ProtectedRouteProps, RouteChangeListener(), TituloDePestana() (+21 more)
 
-### Community 10 - "Community 10"
-Cohesion: 0.10
-Nodes (25): CreateMedicoForm(), CreateMedicoFormProps, CreateObraSocialForm(), EditMedicoDialogProps, MedicoComboboxProps, MedicoDetailDialogProps, Pendiente, useIrAlFormulario() (+17 more)
+### Community 10 - "Configuración de Endpoints"
+Cohesion: 0.17
+Nodes (19): AutorizarEnKitsunProps, BotonKitsun(), BotonKitsunProps, Paso, AutorizacionDelIngreso, KitsunDelIngreso(), KitsunDelIngresoProps, autorizadosSegunKitsun() (+11 more)
 
-### Community 11 - "Community 11"
+### Community 11 - "Diálogos de Reportes y Roles"
 Cohesion: 0.16
 Nodes (20): NavegadorDeDias(), Props, ActionButton(), Flag(), ProtocolsTable(), SeparadorDeDia(), aClaveDeDia(), comoFechaCorta() (+12 more)
 
-### Community 12 - "Community 12"
-Cohesion: 0.16
-Nodes (9): PERMISSION_MESSAGES, PermissionDescriptor, PermissionKey, PERMISSIONS, PermissionValue, USER_MENU_ITEMS, UserMenuItem, formatoMonto() (+1 more)
-
-### Community 13 - "Community 13"
-Cohesion: 0.08
-Nodes (21): ArcaBillingDialog(), ArcaBillingDialogProps, ArcaBillTo, ArcaDocType, ArcaPayload, CBTE_TIPO_OPTIONS, DOC_TYPE_OPTIONS, CoseguroDialog() (+13 more)
-
-### Community 14 - "Community 14"
-Cohesion: 0.08
-Nodes (44): PermissionManagementProps, extractErrorMessage(), RoleManagementProps, RoleWithDetails, UserManagementProps, extractErrorMessage(), extractErrorMessage(), CreateUserDialog() (+36 more)
-
-### Community 15 - "Community 15"
-Cohesion: 0.11
-Nodes (21): Layout(), LayoutProps, Forma, Navbar(), NavLinkProps, Avatar(), BotonDeUsuario, BotonDeUsuarioProps (+13 more)
-
-### Community 16 - "Community 16"
+### Community 12 - "Enrolamiento de Segundo Factor"
 Cohesion: 0.13
-Nodes (24): SortState, ProtocolsTableProps, ResultsQueueTable(), ResultsQueueTableProps, ANALYTICS_ENDPOINTS, RESULTS_ENDPOINTS, ListState, PersistedShape (+16 more)
+Nodes (15): ExcluirSinResultadoDialog(), ExclusionConfirmDialog(), ProtocolResultsLoader(), ProtocolResultsLoaderProps, PERMISSION_MESSAGES, PermissionDescriptor, PermissionKey, PERMISSIONS (+7 more)
 
-### Community 17 - "Community 17"
-Cohesion: 0.11
-Nodes (30): fmtDateTime(), ResultDeterminationRow(), ResultDeterminationRowProps, fmtDateTime(), ValidationResultRow(), ValidationResultRowProps, ResultGroup, ResultValue (+22 more)
+### Community 13 - "Campos de Formulario"
+Cohesion: 0.08
+Nodes (34): ProtocolActions(), isDefaultReportSelected(), isSelectableForReport(), ReportAction, ReportProtocolDetail, AnalysisDialog(), ArcaBillingDialog(), ArcaPayload (+26 more)
 
-### Community 18 - "Community 18"
+### Community 14 - "Valores de Referencia y Determinaciones"
+Cohesion: 0.07
+Nodes (36): ObjectHistoryDialog(), PanelDeContrasenaNueva(), extractErrorMessage(), extractErrorMessage(), CreateUserDialog(), extractErrorMessage(), DeleteUserDialog(), extractErrorMessage() (+28 more)
+
+### Community 15 - "Navbar y Menú de Usuario"
+Cohesion: 0.09
+Nodes (24): Layout(), LayoutProps, Forma, Navbar(), NavLinkProps, Avatar(), BotonDeUsuario, BotonDeUsuarioProps (+16 more)
+
+### Community 16 - "Presentaciones y Gráficos de Facturación"
+Cohesion: 0.13
+Nodes (25): SortState, PatientsTableProps, ProtocolsTableProps, ResultsQueueTable(), ResultsQueueTableProps, ANALYTICS_ENDPOINTS, RESULTS_ENDPOINTS, ListState (+17 more)
+
+### Community 17 - "Tarjetas de Perfil y Paciente"
+Cohesion: 0.24
+Nodes (12): fmtDateTime(), ResultDeterminationRow(), ResultDeterminationRowProps, fmtDateTime(), ValidationResultRow(), ValidationResultRowProps, ResultValue, formatEvaluatedReference() (+4 more)
+
+### Community 18 - "Búsqueda Global"
 Cohesion: 0.12
 Nodes (22): SEARCH_ENDPOINTS, buildGlobalSearchPath(), ColumnaDeBusqueda, EMPTY_COUNTS, GLOBAL_SEARCH_FILTROS_CON_PERMISO, GLOBAL_SEARCH_TIPOS, GlobalSearchState, SIN_ITEMS (+14 more)
 
-### Community 19 - "Community 19"
-Cohesion: 0.09
-Nodes (31): BillingEntitySelect(), CampoDecimales(), Props, CampoPrecioFijo(), CampoPrecioFijoProps, CampoUbPorNomenclador(), CreateObraSocialDialogProps, FormData (+23 more)
+### Community 19 - "Caja del Día y Pendientes"
+Cohesion: 0.08
+Nodes (30): BillingEntitySelect(), CampoPrecioFijoProps, CreateMedicoForm(), CreateObraSocialDialog(), CreateObraSocialDialogProps, FormData, initialFormData, ValidationState (+22 more)
 
-### Community 20 - "Community 20"
-Cohesion: 0.21
-Nodes (17): PaginatedResponse, calculateAge(), formatDate(), PatientInfo(), ProtocolSuccessProps, DoctorInfoProps, Doctor, Protocol (+9 more)
+### Community 20 - "Selección de Análisis en el Ingreso"
+Cohesion: 0.15
+Nodes (21): CarruselDeslizable(), AnalysisSelector(), PaginatedResponse, CreateObraSocialFormProps, ObraSocialComboboxProps, calculateAge(), formatDate(), PatientInfo() (+13 more)
 
-### Community 21 - "Community 21"
-Cohesion: 0.20
-Nodes (7): ObjectHistoryDialog(), AnalysisHistoryDialog(), AnalysisHistoryDialogProps, DeterminationHistoryDialog(), DeterminationHistoryDialogProps, ObraSocialHistoryDialog(), ObraSocialHistoryDialogProps
+### Community 21 - "Alta de Paciente y DNI"
+Cohesion: 0.18
+Nodes (13): Curva, CURVAS, CURVAS_CSS, Interpolacion, interpolar(), arco(), c(), MedidasDeLaSilueta (+5 more)
 
-### Community 22 - "Community 22"
-Cohesion: 0.11
-Nodes (20): BatchAction, BatchActionBar(), ActionButton(), Cargando(), PaperChecklist(), PaperChecklistProps, PaperStatusChips(), PaperStatusChipsProps (+12 more)
-
-### Community 23 - "Community 23"
+### Community 22 - "Avatares de Auditoría y Tablas"
 Cohesion: 0.12
-Nodes (14): AvisoDeBorrador(), Props, EditDoctorInlineForm(), EditInsuranceInlineForm(), EditPatientInlineForm(), DoctorInfo(), InsuranceInfo(), RoundingConfirmDialog() (+6 more)
+Nodes (16): PaperChecklist(), PaperChecklistProps, PaperStatusChips(), PaperStatusChipsProps, ProtocolBillingRow(), DropdownMenu(), DropdownMenuCheckboxItem(), DropdownMenuContent() (+8 more)
 
-### Community 24 - "Community 24"
+### Community 23 - "Título de Pestaña y Cola"
+Cohesion: 0.13
+Nodes (14): AvisoDeBorrador(), Props, EditObraSocialDialog(), EditDoctorInlineForm(), EditInsuranceInlineForm(), EditPatientInlineForm(), DoctorInfo(), InsuranceInfo() (+6 more)
+
+### Community 24 - "Menús Desplegables y Acciones en Lote"
 Cohesion: 0.09
-Nodes (34): colorFor(), getInitials(), InitialsAvatar(), InitialsAvatarProps, PALETTE, sizes, NextInQueuePill(), NextInQueuePillProps (+26 more)
+Nodes (33): colorFor(), getInitials(), InitialsAvatar(), InitialsAvatarProps, PALETTE, sizes, NextInQueuePill(), NextInQueuePillProps (+25 more)
 
-### Community 25 - "Community 25"
-Cohesion: 0.25
-Nodes (7): CreateObraSocialFormProps, ObraSocialComboboxProps, InsuranceInfoProps, LoDeLaUltimaVez, PrimerosDeLaLista, VACIO, Insurance
+### Community 25 - "Entidades de Facturación"
+Cohesion: 0.13
+Nodes (14): Props, ResumenDeResultados(), ExclusionConfirmDialogProps, ProtocolValidationLoader(), ProtocolValidationLoaderProps, DependienteAVaciar, esCancelado(), ResultadoExclusion (+6 more)
 
-### Community 26 - "Community 26"
-Cohesion: 0.23
-Nodes (10): AuditAvatarsProps, AuditInfo, sizeClasses, textSizeClasses, formatFechaHora(), initials(), UserCard(), Avatar() (+2 more)
+### Community 26 - "Filtros de Estado de Protocolo"
+Cohesion: 0.15
+Nodes (20): AuditAvatars(), AuditAvatarsProps, AuditInfo, formatDateTime(), sizeClasses, textSizeClasses, AnalysisCatalog, AnalysisListProps (+12 more)
 
-### Community 27 - "Community 27"
-Cohesion: 0.09
-Nodes (34): AUTH_ENDPOINTS, AuthContext, AuthProviderProps, ConfirmTwoFactorEnrollmentParams, EXPIRED_TOKEN_CODES, LoginOutcome, looksLikeExpiredToken(), TokenRefreshResponse (+26 more)
+### Community 27 - "Almacenamiento de Sesión"
+Cohesion: 0.17
+Nodes (18): buildCookieAttributes(), clearSession(), clearStoredUser(), clearTokens(), deleteCookie(), getAccessToken(), getCookie(), getRefreshToken() (+10 more)
 
-### Community 28 - "Community 28"
+### Community 28 - "Configuración TypeScript (app)"
 Cohesion: 0.08
 Nodes (23): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, ignoreDeprecations, jsx, lib, module, moduleDetection (+15 more)
 
-### Community 29 - "Community 29"
-Cohesion: 0.08
+### Community 29 - "Scroll Infinito e Historial"
+Cohesion: 0.07
 Nodes (44): Path, Path, Path, Path, benchmark_pair(), count_tokens(), main(), print_table() (+36 more)
 
-### Community 30 - "Community 30"
-Cohesion: 0.33
-Nodes (10): getIdleTimeFromUser(), minutoDelDia(), minutosDeInactividadAhora(), minutosDeLaHora(), msDeInactividadAhora(), msHastaElProximoBorde(), rangosDe(), resolveIdleMinutes() (+2 more)
+### Community 30 - "Contexts"
+Cohesion: 0.09
+Nodes (28): AuthContext, AuthProvider(), AuthProviderProps, ConfirmTwoFactorEnrollmentParams, EXPIRED_TOKEN_CODES, getIdleTimeFromUser(), LoginOutcome, looksLikeExpiredToken() (+20 more)
 
-### Community 31 - "Community 31"
-Cohesion: 0.17
-Nodes (12): CATEGORY_META, MensajeDeAuditoria(), MensajeDeAuditoriaProps, ACTION_LABEL, AuditCard(), AuditCardProps, getActionBadgeVariant(), getActionBorderColor() (+4 more)
-
-### Community 32 - "Community 32"
+### Community 31 - "Pantalla de Configuración"
 Cohesion: 0.11
-Nodes (15): AuditTimelineMini(), AuditTimelineMiniProps, ListaOrdenable(), Props, IdleWarningModal(), orderStatusInfo(), ProtocolDetailView(), ProtocolDetailViewProps (+7 more)
+Nodes (23): CATEGORY_META, HistoryListProps, MensajeDeAuditoria(), MensajeDeAuditoriaProps, TimelineResponse, ACTION_LABEL, AuditCard(), AuditCardProps (+15 more)
 
-### Community 33 - "Community 33"
+### Community 32 - "Utilidades"
+Cohesion: 0.10
+Nodes (15): AuditTimelineMini(), AuditTimelineMiniProps, ListaOrdenable(), Props, AutorizarEnKitsun(), IdleWarningModal(), orderStatusInfo(), ProtocolDetailView() (+7 more)
+
+### Community 33 - "Pantalla de Protocolos"
 Cohesion: 0.07
 Nodes (26): ACTUALIZACIONES, ANALYTICS, ARREGLOS PRE DEPLOY, AUDIT, AUTHENTICATION, Backend, BUSQUEDA — ESTADO, CATALOG (+18 more)
 
-### Community 34 - "Community 34"
-Cohesion: 0.13
-Nodes (15): PaginatedResponse, BillingManagement(), CONFIG_TABS, MontosFijosManagement(), SignaturesManagement(), formatBytes(), formatMs(), formatUptime() (+7 more)
+### Community 34 - "Componentes de la App"
+Cohesion: 0.07
+Nodes (32): ManagementPage(), PaginatedResponse, UserManagement(), BillingBoard(), CajaDelDia, dia(), plata(), ClosePresentationDialog() (+24 more)
 
-### Community 35 - "Community 35"
+### Community 35 - "Tipos Compartidos"
 Cohesion: 0.06
-Nodes (51): CampoNotacionCientifica(), Props, CreateDeterminationDialogProps, DeterminacionEnEdicion, DeterminacionesDelAlta(), DeterminacionParaEnviar, determinacionVacia(), paraEnviar() (+43 more)
+Nodes (42): DeterminacionEnEdicion, DeterminacionesDelAlta(), DeterminacionParaEnviar, determinacionVacia(), paraEnviar(), Props, validar(), EditDeterminationDialog() (+34 more)
 
 ### Community 36 - "Community 36"
 Cohesion: 0.25
 Nodes (7): Anónimos en el listado, pacientes por lugar, refresco de listados y búsqueda por número, Archivos tocados, Cómo se probó, Decisiones, Pendiente, Qué se hizo, Qué se pidió
 
-### Community 37 - "Community 37"
+### Community 37 - "Componentes de la App (2)"
 Cohesion: 0.06
-Nodes (74): ALCANCES, Completados(), Home(), mesActual(), Caja(), ETIQUETAS_DEL_DESGLOSE, INICIALES, Monto() (+66 more)
+Nodes (76): ALCANCES, Completados(), Home(), mesActual(), Pendiente, PendienteDelSistema(), plata(), Caja() (+68 more)
 
-### Community 38 - "Community 38"
-Cohesion: 0.16
-Nodes (13): Tarjeta(), ALLOWED_PROTOCOL_STATUS_FILTERS, fallbackProtocolStatusStyle, getProtocolStatusBadgeClass(), getProtocolStatusButtonClass(), getProtocolStatusStyle(), PROTOCOL_STATUS_ID_BY_NAME, PROTOCOL_STATUS_IDS (+5 more)
+### Community 38 - "Validación de Resultados"
+Cohesion: 0.14
+Nodes (16): iconoDelEnvio(), Tarjeta(), ALLOWED_PROTOCOL_STATUS_FILTERS, fallbackProtocolStatusStyle, getProtocolStatusBadgeClass(), getProtocolStatusButtonClass(), getProtocolStatusStyle(), getSendMethodAction() (+8 more)
 
-### Community 39 - "Community 39"
-Cohesion: 0.07
-Nodes (26): ManagementPage(), BillingBoard(), BoardRow, BoardState, STATE_TABS, CajaDelDia, dia(), plata() (+18 more)
+### Community 39 - "Componentes de la App (3)"
+Cohesion: 0.28
+Nodes (11): PaginatedResponse, PaginatedResponse, Command(), CommandEmpty(), CommandGroup(), CommandInput(), CommandItem(), CommandList() (+3 more)
 
-### Community 40 - "Community 40"
+### Community 40 - "Pantalla de Protocolos (2)"
 Cohesion: 0.57
 Nodes (6): AnalysisPriceSummary(), asNumber(), compactNumber(), money(), pricingHistoryLabel(), ProtocolAnalysisPrivatePricing
 
-### Community 41 - "Community 41"
+### Community 41 - "Configuración TypeScript (node)"
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, moduleResolution, noEmit (+10 more)
 
-### Community 42 - "Community 42"
-Cohesion: 0.17
-Nodes (9): FilaAgrupada, haceDias(), hoyISO(), LibroDiarioPage(), Orden, PagoEnLibro, plata(), Respuesta (+1 more)
+### Community 42 - "Componentes de la App (4)"
+Cohesion: 0.11
+Nodes (14): FilaAgrupada, haceDias(), hoyISO(), LibroDiarioPage(), Orden, PagoEnLibro, plata(), Respuesta (+6 more)
 
-### Community 43 - "Community 43"
+### Community 43 - "Configuración shadcn/ui"
 Cohesion: 0.11
 Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 more)
 
-### Community 44 - "Community 44"
-Cohesion: 0.17
-Nodes (21): ResultadoDelBorrador, useBorradorDeIngreso(), avisar(), BorradorDeIngreso, borrarBorrador(), claveDelBorrador(), comoAnalisisSano(), comoIdSano() (+13 more)
+### Community 44 - "Pantalla de Configuración (2)"
+Cohesion: 0.15
+Nodes (23): ResultadoDelBorrador, useBorradorDeIngreso(), useHayBorradorDeIngreso(), avisar(), BorradorDeIngreso, borrarBorrador(), claveDelBorrador(), comoAnalisisSano() (+15 more)
 
-### Community 45 - "Community 45"
-Cohesion: 0.11
-Nodes (18): PaginatedPage, guardarOrdenDeLaLista(), leerOrden(), mismaApi(), Orden, useProtocolListNav(), nombreDelLote(), nombreDelPdf() (+10 more)
+### Community 45 - "Permisos de Configuración de la API"
+Cohesion: 0.07
+Nodes (29): REPORTING_ENDPOINTS, LoteAdelantado, PaginatedPage, UseApiInfiniteQueryParams, guardarOrdenDeLaLista(), leerOrden(), mismaApi(), Orden (+21 more)
 
-### Community 46 - "Community 46"
+### Community 46 - "Componentes Compartidos"
 Cohesion: 0.07
 Nodes (26): 1. Por qué el cambio (contexto de negocio), 2.1 `BillingEntity` (nuevo), 2.2 `Insurance` (extender el modelo existente), 2.3 `Presentation` (extender el modelo existente), 2.4 Desglose por OOSS dentro de una presentación, 2.5 Checklist de papeles — BLOQUEA marcar como facturado, 2.6 `ReminderPhoneNumber` (nuevo), 2.7 Configuración global de recordatorio (nuevo) (+18 more)
 
-### Community 47 - "Community 47"
+### Community 47 - "Componentes UI Base"
 Cohesion: 0.28
 Nodes (11): alignClass, DataTableProps, SortDirection, Table(), TableBody(), TableCaption(), TableCell(), TableFooter() (+3 more)
 
 ### Community 48 - "Community 48"
-Cohesion: 0.18
-Nodes (6): Props, VACIO, ReportCustomizationDrawerProps, ReportProtocolAnalysis, SubmoduloDeCorroboracion, Checkbox()
+Cohesion: 0.13
+Nodes (13): BatchActionBar(), BatchActionBarProps, ActionButton(), Cargando(), ProtocolCardProps, EditDialogProps, ReportCustomizationDrawerProps, ReportDialogProps (+5 more)
 
-### Community 49 - "Community 49"
-Cohesion: 0.27
-Nodes (11): buscarCoincidenciaDeCodigo(), PaginatedResponse, ACTO_BIOQUIMICO_CODES, ACTOS_DE_INGRESO, candidatosDeCodigo(), comoNumero(), compararCodigos(), esActoDeIngreso() (+3 more)
+### Community 49 - "Ingreso de Pacientes"
+Cohesion: 0.29
+Nodes (11): AnalysisSearch(), buscarCoincidenciaDeCodigo(), PaginatedResponse, ACTOS_DE_INGRESO, candidatosDeCodigo(), comoNumero(), compararCodigos(), esActoDeIngreso() (+3 more)
 
-### Community 50 - "Community 50"
-Cohesion: 0.23
-Nodes (12): ClosePresentationDialog(), CurrentInvoicesList(), EditableCloseDate(), EditableCloseDateProps, formatCurrency(), PresentationHistoryCard(), statusBadge, ProtocolBillingRow() (+4 more)
+### Community 50 - "Hooks de Datos"
+Cohesion: 0.17
+Nodes (15): analysisCategoryLabels, edadLabels, esUnNumero(), formatNamedReferenceRange(), formatReferenceBounds(), formatReferenceGroup(), formatReferenceRange(), formatReferenceRangeGroup() (+7 more)
 
 ### Community 51 - "Community 51"
-Cohesion: 0.40
-Nodes (4): Cambios, Pedido, Redondeo y medios de pago en caja, Validación
+Cohesion: 0.25
+Nodes (5): Cambios, Pedido, Redondeo y medios de pago en caja, Validación, Índice de documentación
 
-### Community 52 - "Community 52"
+### Community 52 - "Dependencias npm"
 Cohesion: 0.13
 Nodes (15): devDependencies, eslint, @eslint/js, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals, tw-animate-css, @types/node (+7 more)
 
 ### Community 53 - "Community 53"
-Cohesion: 0.27
-Nodes (10): formatUtcDate(), formatUtils, parseUtcDate(), palabrasDe(), resaltar(), sinTildes(), Trozo, getProtocolStatusBadgeClassByName() (+2 more)
+Cohesion: 0.43
+Nodes (6): palabrasDe(), resaltar(), sinTildes(), Trozo, ConResaltado(), SearchResultCard()
 
-### Community 54 - "Community 54"
-Cohesion: 0.20
-Nodes (7): SessionNotificationToggle(), SessionNotificationToggleProps, AuthProvider(), IdleTimeoutProps, useIdleTimeout(), SessionNotificationPermission, useSessionNotifications()
+### Community 54 - "Componentes UI Base (3)"
+Cohesion: 0.32
+Nodes (4): SessionNotificationToggle(), SessionNotificationToggleProps, SessionNotificationPermission, useSessionNotifications()
 
-### Community 55 - "Community 55"
-Cohesion: 0.27
-Nodes (9): formatDateTime(), formatRemaining(), TrustedDeviceRow(), TWO_FACTOR_STATUS_KEY, TwoFactorSection(), TwoFactorSetupDialog(), formatUtcDateTime(), TrustedDevice (+1 more)
+### Community 55 - "Utilidades (5)"
+Cohesion: 0.18
+Nodes (14): PermissionManagementProps, UserManagementProps, CreateUserDialogProps, DeleteUserDialogProps, EditUserDialogProps, RoleChipsProps, TempPermissionDialogProps, UserCardProps (+6 more)
 
-### Community 56 - "Community 56"
+### Community 56 - "Utilidades (6)"
 Cohesion: 0.20
 Nodes (10): AnalysisDetailDialogProps, AnalysisSearchProps, AnalysisSelectorProps, AnalysisTableProps, Props, CreateAnalysisCatalogDialogProps, EditAnalysisCatalogDialogProps, Analysis (+2 more)
 
-### Community 57 - "Community 57"
+### Community 57 - "Pantalla de Configuración (3)"
 Cohesion: 0.08
 Nodes (25): A1 🔴 Performance del cálculo de pago (N×9 → N×1), A2 🔴 N+1 de `unplanned_transactions` en la lista, A3 🟡 Orden por columna, A4 🟡 Ordenar por saldo (`balance`), A5 🟡 Serializer slim para la tabla, A6 🟢 Quitar auditoría del listado, A. Listado de protocolos — `GET /protocols/protocols/`, B1 🟢 Evitar requests extra en el header del detalle (anti-waterfall) (+17 more)
 
-### Community 58 - "Community 58"
-Cohesion: 0.33
-Nodes (6): Campos, MacrosManagement(), VACIA, teclaDelEvento(), useMacrosDeResultado(), MacroDeResultado
-
-### Community 59 - "Community 59"
+### Community 58 - "Pantalla de Configuración (4)"
 Cohesion: 0.17
-Nodes (14): CurrentInvoicesListProps, PresentationHistoryCardProps, ProtocolBillingRowProps, ReminderSettingsPanelProps, BilledInvoice, ClosedPresentation, ClosedPresentationProtocol, CurrentTotal (+6 more)
+Nodes (11): Archivos tocados, Arreglos después del primer despliegue, Barra de navegación, Cómo se probó, Decisiones, Enlaces que llegan filtrados, Inicio nuevo y barra de navegación de tres formas, Inicio (`src/components/home.tsx` y `src/components/inicio/`) (+3 more)
+
+### Community 59 - "Utilidades (7)"
+Cohesion: 0.07
+Nodes (40): BillingEntityCard(), BillingEntityCardProps, EntityPatch, formatCloseDays(), ClosePresentationDialogProps, CurrentInvoicesListProps, EditableCloseDate(), EditableCloseDateProps (+32 more)
 
 ### Community 60 - "Community 60"
-Cohesion: 0.07
-Nodes (36): Props, ResumenDeResultados(), ExcluirSinResultadoDialog(), ExclusionConfirmDialog(), ExclusionConfirmDialogProps, ProtocolResultsLoader(), ProtocolResultsLoaderProps, ProtocolValidationLoader() (+28 more)
+Cohesion: 0.15
+Nodes (19): buildCodesByNumber(), buildResultCodeMap(), calculateFormulaValue(), ComponenteFaltante, describirFormula(), evaluateExpression(), extraerNumero(), formatFormulaNumber() (+11 more)
 
-### Community 61 - "Community 61"
+### Community 61 - "Dependencias npm (2)"
 Cohesion: 0.20
 Nodes (9): name, private, scripts, build, dev, lint, preview, type (+1 more)
 
-### Community 62 - "Community 62"
-Cohesion: 0.32
-Nodes (6): BillingEntityCard(), BillingEntityCardProps, EntityPatch, formatCloseDays(), ClosePresentationDialogProps, BillingEntity
+### Community 62 - "Hooks de Datos (2)"
+Cohesion: 0.24
+Nodes (6): abrirVentanaDeVistaPrevia(), avisoDeVentanaBloqueada(), escapar(), PAGINA(), paginasDelPdf(), VentanaDeVistaPrevia
 
 ### Community 63 - "Community 63"
+Cohesion: 0.50
+Nodes (7): CampoNotacionCientifica(), Props, conSeparadores(), esExponenteValido(), expandirNumero(), superindice(), unidadCompleta()
+
+### Community 64 - "Community 64"
 Cohesion: 0.29
-Nodes (3): Estado, LimiteDeError, Props
+Nodes (6): Cómo se probó, Decisiones, Pendiente, Qué se hizo, Qué se pidió, Sin contingencia: fuera la pantalla, el permiso y la cola de envíos
 
-### Community 66 - "Community 66"
-Cohesion: 0.11
-Nodes (17): AnalisisDelMensaje, Globo(), horaDe(), Mensaje, MensajesDeWhatsApp(), Respuesta, SeparadorDeDia(), tituloDelDia() (+9 more)
+### Community 65 - "Community 65"
+Cohesion: 0.33
+Nodes (6): ApplicationInfo, DatabaseInfo, RequestsInfo, SectionError, SecurityInfo, SystemInfo
 
-### Community 67 - "Community 67"
-Cohesion: 0.13
-Nodes (27): ActionButtonProps, ProtocolDetailResponse, ProtocolDetailViewData, ProtocolDetailsSection(), ProtocolDetailsSectionProps, getStateColor(), ProtocolHeader(), ProtocolHeaderProps (+19 more)
+### Community 66 - "Pantalla de Protocolos (3)"
+Cohesion: 0.22
+Nodes (8): AnalisisDelMensaje, Globo(), horaDe(), Mensaje, MensajesDeWhatsApp(), Respuesta, SeparadorDeDia(), tituloDelDia()
 
-### Community 68 - "Community 68"
-Cohesion: 0.12
-Nodes (23): SelectorDeCuenta(), useCuentas(), AnalysisTable(), CreationPreauthStatus, iconoDelEnvio(), PREAUTH_OPTIONS, ProtocolForm(), ProtocolFormProps (+15 more)
+### Community 67 - "Pantalla de Protocolos (4)"
+Cohesion: 0.14
+Nodes (25): ProtocolDetailResponse, ProtocolDetailViewData, ProtocolDetailsSection(), ProtocolDetailsSectionProps, getStateColor(), ProtocolHeader(), ProtocolHeaderProps, ProtocolSuccess() (+17 more)
 
-### Community 69 - "Community 69"
+### Community 68 - "Pantalla de Protocolos (5)"
+Cohesion: 0.16
+Nodes (18): AnalysisTable(), CreationPreauthStatus, PREAUTH_OPTIONS, ProtocolForm(), ProtocolFormProps, StatusButtonGroup(), statusIcons, StatusOption (+10 more)
+
+### Community 69 - "Utilidades (10)"
 Cohesion: 0.09
 Nodes (20): Before / After, Benchmarks, How It Work, <img src="../../docs/assets/dancing-rock.svg" width="20" height="20" alt="rock"/> Caveman (285 tokens), Install, 📄 Original (706 tokens), Part of Caveman, Security (+12 more)
 
@@ -452,7 +458,7 @@ Nodes (20): Before / After, Benchmarks, How It Work, <img src="../../docs/assets
 Cohesion: 0.60
 Nodes (5): generateUuid(), getDeviceId(), persistDeviceId(), readStoredDeviceId(), resetDeviceId()
 
-### Community 71 - "Community 71"
+### Community 71 - "Componentes Compartidos (3)"
 Cohesion: 0.11
 Nodes (18): 1. Objetivo, 2. Estado actual (frontend), 3. Arquitectura de rutas (nueva), 4. Cross-links (los 4), 5.1 Performance del listado de protocolos — ALTA prioridad, 5.2 Ordenamiento por columna (tabla de escritorio), 5.3 Cross-link Paciente → sus protocolos, 5.4 Completitud del detalle (evitar waterfalls = "sin quilombo") (+10 more)
 
@@ -460,35 +466,35 @@ Nodes (18): 1. Objetivo, 2. Estado actual (frontend), 3. Arquitectura de rutas (
 Cohesion: 0.11
 Nodes (18): 1. Contexto, 2. Requerimientos, 3. Casos de uso, 4. Diseño, 5. Sub-tickets, 6. Criterios de aceptación globales, 7. Limitación conocida, Funcionales (+10 more)
 
-### Community 73 - "Community 73"
+### Community 73 - "Hooks de Datos (3)"
 Cohesion: 0.38
 Nodes (6): useMedicoValidation(), usePatientValidation(), useValidation(), validators, ValidationResultType, ValidationState
 
-### Community 74 - "Community 74"
+### Community 74 - "Componentes Compartidos (4)"
 Cohesion: 0.12
 Nodes (16): A. Estadísticas del inicio (dashboard), Análisis: estadísticas del inicio, endpoints y rediseño de Resultados, B. Endpoints — over/under-fetch y memoria, C. Rediseño de Resultados — plan + datos, Dar más detalle, Datos que hoy faltan / convienen del backend, 🟡 Detalle de protocolo — falta `is_loaded` por análisis, 🟢 Endpoints ya correctos (+8 more)
 
-### Community 76 - "Community 76"
+### Community 76 - "Utilidades (11)"
 Cohesion: 0.15
 Nodes (11): cavecrew, Example chaining, How to invoke, See also, What it does, Auto-clarity (inherited), Chaining patterns, Output contracts (+3 more)
 
-### Community 77 - "Community 77"
+### Community 77 - "Configuración TypeScript"
 Cohesion: 0.33
 Nodes (5): compilerOptions, paths, files, @/*, references
 
-### Community 78 - "Community 78"
+### Community 78 - "Hooks de Datos (4)"
 Cohesion: 0.15
 Nodes (11): caveman-help, Example output, How to invoke, See also, What it does, Caveman Help, Configure Default Mode, Deactivate (+3 more)
 
-### Community 79 - "Community 79"
+### Community 79 - "Hooks de Datos (5)"
 Cohesion: 0.50
 Nodes (4): LoadingOptions, LoadingState, useCrudLoading(), useLoading()
 
-### Community 80 - "Community 80"
-Cohesion: 0.05
-Nodes (62): CorreccionDelCobro(), plata(), Props, BatchActionBarProps, Analysis, DeleteAnalysisCatalogDialogProps, DeleteDeterminationDialogProps, DeterminationItem (+54 more)
+### Community 80 - "Componentes Compartidos (6)"
+Cohesion: 0.14
+Nodes (27): CorreccionDelCobro(), plata(), Props, SelectorDeCuenta(), useCuentas(), Analysis, DeleteAnalysisCatalogDialogProps, DeleteDeterminationDialog() (+19 more)
 
-### Community 81 - "Community 81"
+### Community 81 - "Tipos Compartidos (2)"
 Cohesion: 0.50
 Nodes (3): User, UserPermission, UserRole
 
@@ -501,8 +507,8 @@ Cohesion: 0.17
 Nodes (10): caveman, Example output, How to invoke, See also, What it does, Auto-Clarity, Boundaries, Intensity (+2 more)
 
 ### Community 90 - "Community 90"
-Cohesion: 0.29
-Nodes (12): decimal(), discountRule(), DisplayPayment, fallbackPayments(), LegacyBillingValues, money(), nonZero(), numeric() (+4 more)
+Cohesion: 0.33
+Nodes (11): decimal(), discountRule(), DisplayPayment, fallbackPayments(), LegacyBillingValues, money(), nonZero(), numeric() (+3 more)
 
 ### Community 91 - "Community 91"
 Cohesion: 0.18
@@ -517,12 +523,12 @@ Cohesion: 0.20
 Nodes (9): A. Endpoints definidos en el front y NUNCA llamados (0 referencias), B. Endpoints documentados que el front ni siquiera define, C. Campos devueltos pero NO usados (recortar serializers), D. Resumen de acciones sugeridas (orden de impacto), `GET /analytics/dashboard/`, `GET /billing/invoices/current-total/`, `GET /protocols/protocols/` (lista) y `/<id>/` (detalle) — **mayor ganancia**, `POST /billing/presentations/close-period/` (201) (+1 more)
 
 ### Community 94 - "Community 94"
-Cohesion: 0.32
-Nodes (7): TramoDeInactividad, extractErrorMessage(), ProfileData, ProfileFormData, ProfilePage(), ValidationErrors, ActiveTempPermission
+Cohesion: 0.11
+Nodes (26): ProtocolDetailSkeleton(), TramosDeInactividad(), TwoFactorDisableDialog(), formatRemaining(), TrustedDeviceRow(), TWO_FACTOR_STATUS_KEY, TwoFactorSection(), TwoFactorSetupDialog() (+18 more)
 
 ### Community 95 - "Community 95"
-Cohesion: 0.09
-Nodes (22): Props, Resultado, CambioDeAnalisis, PropagarPreciosDialog(), Props, ProtocoloDesactualizado, API_CONFIG, API_ENDPOINTS (+14 more)
+Cohesion: 0.07
+Nodes (43): AnalysisDetailDialog(), AnalysisHistoryDialog(), AnalysisHistoryDialogProps, BuscadorDeUb(), Props, CampoPrecioFijo(), CampoUbPorNomenclador(), CopiarDeterminaciones() (+35 more)
 
 ### Community 96 - "Community 96"
 Cohesion: 0.25
@@ -561,16 +567,12 @@ Cohesion: 0.25
 Nodes (7): Archivos, Cambios verificados, Decisiones y alcance, Edición de cargos en el detalle de facturación, Pedido, Pendientes, Validación
 
 ### Community 108 - "Community 108"
-Cohesion: 0.29
-Nodes (7): Archivos tocados, Cómo se probó, Decisiones, Dejar una determinación fuera del protocolo en carga de resultados, Pendiente, Qué se hizo, Qué se pidió
+Cohesion: 0.12
+Nodes (14): Archivos tocados, Cómo se probó, Decisiones, Dejar una determinación fuera del protocolo en carga de resultados, Pendiente, Qué se hizo, Qué se pidió, Archivos tocados (+6 more)
 
 ### Community 109 - "Community 109"
 Cohesion: 0.25
 Nodes (7): Casos de uso y validación, Diseño y responsabilidades, Fuera de alcance, Pedido, Plan: quitar ciudad por defecto en altas de pacientes, Requisitos, Ticket de implementación
-
-### Community 111 - "Community 111"
-Cohesion: 0.50
-Nodes (4): HistoryListProps, TimelineResponse, ProtocolHistoryDialogProps, HistoryEntry
 
 ### Community 112 - "Community 112"
 Cohesion: 0.25
@@ -589,8 +591,8 @@ Cohesion: 0.40
 Nodes (4): Análisis y contrato, Autor visible en el libro diario, Diseño → pruebas → implementación, Estado
 
 ### Community 117 - "Community 117"
-Cohesion: 0.20
-Nodes (6): Cambio, Confirmación de redondeo y refresco del protocolo, Deploy, Pedido, Validación, Índice de documentación
+Cohesion: 0.33
+Nodes (5): Cambio, Confirmación de redondeo y refresco del protocolo, Deploy, Pedido, Validación
 
 ### Community 118 - "Community 118"
 Cohesion: 0.33
@@ -609,16 +611,12 @@ Cohesion: 0.29
 Nodes (7): FormulaHoverCard(), FormulaHoverCardProps, ExplicacionFormula, TokenFormula, HoverCard(), HoverCardContent(), HoverCardTrigger()
 
 ### Community 123 - "Community 123"
-Cohesion: 0.08
-Nodes (32): PanelDeContrasenaNueva(), PanelDeRecuperacion(), TransicionLateral(), groupSecret(), TwoFactorEnrollStep(), TwoFactorEnrollStepProps, TwoFactorRecoveryCodes(), TwoFactorRecoveryCodesProps (+24 more)
+Cohesion: 0.10
+Nodes (30): PanelDeRecuperacion(), TransicionLateral(), groupSecret(), TwoFactorEnrollStep(), TwoFactorEnrollStepProps, TwoFactorRecoveryCodes(), TwoFactorRecoveryCodesProps, FaseDelIngreso (+22 more)
 
 ### Community 124 - "Community 124"
 Cohesion: 0.29
 Nodes (7): EditFormData, OrderStatusDialogProps, isTrajoOrdenCompleta(), normalizeTrajoOrden(), TRAJO_ORDEN, TRAJO_ORDEN_OPTIONS, TrajoOrdenStatus
-
-### Community 125 - "Community 125"
-Cohesion: 0.38
-Nodes (6): EditableAmount(), EditableAmountProps, formatCurrency(), OssBreakdownCard(), OssBreakdownCardProps, ClosedOssBreakdown
 
 ### Community 126 - "Community 126"
 Cohesion: 0.22
@@ -648,24 +646,16 @@ Nodes (7): Archivos tocados, Cómo se probó, Decisiones, Pendiente, Quitar «Lo
 Cohesion: 0.29
 Nodes (6): Archivos, Botones de símbolos en la unidad de medida, Cambios verificados, Pedido, Pendientes, Pruebas
 
-### Community 134 - "Community 134"
-Cohesion: 0.29
-Nodes (7): Archivos tocados, Cómo se probó, Decisiones, Excluir una determinación dentro de un submódulo de corroboración, Pendiente, Qué se hizo, Qué se pidió
-
-### Community 135 - "Community 135"
-Cohesion: 0.33
-Nodes (4): Breadcrumb, DetailLayoutProps, DetailSection(), DetailSectionProps
-
 ### Community 136 - "Community 136"
-Cohesion: 0.21
-Nodes (11): CampoUbPorNomencladorProps, UbPorNbu, EditObraSocialDialogProps, ObraSocialDetailDialogProps, resolverUb(), SIN_UB, ubPropio(), UbResuelto (+3 more)
+Cohesion: 0.29
+Nodes (8): CampoUbPorNomencladorProps, UbPorNbu, resolverUb(), SIN_UB, ubPropio(), UbResuelto, BioUnitValue, NBU
 
 ## Ambiguous Edges - Review These
 - `Claude Code resume checkpoint (sesión 72af67d5)` → `Plan de rediseño de UI: lista + página de detalle`  [AMBIGUOUS]
   .claude/RESUME.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **862 isolated node(s):** `type`, `$schema`, `style`, `rsc`, `tsx` (+857 more)
+- **874 isolated node(s):** `type`, `$schema`, `style`, `rsc`, `tsx` (+869 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -674,15 +664,15 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Claude Code resume checkpoint (sesión 72af67d5)` and `Plan de rediseño de UI: lista + página de detalle`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `cn()` connect `Community 5` to `Community 0`, `Community 1`, `Community 4`, `Community 6`, `Community 135`, `Community 7`, `Community 11`, `Community 14`, `Community 16`, `Community 17`, `Community 18`, `Community 19`, `Community 20`, `Community 22`, `Community 23`, `Community 24`, `Community 26`, `Community 32`, `Community 34`, `Community 35`, `Community 39`, `Community 40`, `Community 47`, `Community 48`, `Community 50`, `Community 53`, `Community 60`, `Community 66`, `Community 67`, `Community 80`, `Community 90`, `Community 122`, `Community 123`, `Community 125`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
-- **Why does `useApi()` connect `Community 0` to `Community 1`, `Community 4`, `Community 5`, `Community 6`, `Community 10`, `Community 12`, `Community 13`, `Community 14`, `Community 18`, `Community 19`, `Community 20`, `Community 21`, `Community 23`, `Community 24`, `Community 25`, `Community 31`, `Community 34`, `Community 35`, `Community 39`, `Community 42`, `Community 45`, `Community 47`, `Community 48`, `Community 49`, `Community 50`, `Community 55`, `Community 58`, `Community 59`, `Community 60`, `Community 66`, `Community 68`, `Community 79`, `Community 80`, `Community 94`, `Community 95`, `Community 123`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
-- **Why does `Button()` connect `Community 1` to `Community 0`, `Community 4`, `Community 5`, `Community 6`, `Community 10`, `Community 11`, `Community 13`, `Community 14`, `Community 17`, `Community 18`, `Community 19`, `Community 20`, `Community 22`, `Community 23`, `Community 24`, `Community 26`, `Community 31`, `Community 32`, `Community 34`, `Community 35`, `Community 39`, `Community 42`, `Community 45`, `Community 47`, `Community 48`, `Community 49`, `Community 50`, `Community 55`, `Community 58`, `Community 60`, `Community 66`, `Community 67`, `Community 68`, `Community 80`, `Community 94`, `Community 95`, `Community 123`, `Community 125`?**
+- **Why does `cn()` connect `Primitivas UI (sheet, accordion)` to `Diálogos y Tarjetas de Protocolo`, `Diálogos de Configuración`, `Configuración de Análisis y Precios`, `Manejo de Errores de API`, `Diálogos de Reportes y Roles`, `Enrolamiento de Segundo Factor`, `Presentaciones y Gráficos de Facturación`, `Tarjetas de Perfil y Paciente`, `Búsqueda Global`, `Caja del Día y Pendientes`, `Selección de Análisis en el Ingreso`, `Avatares de Auditoría y Tablas`, `Título de Pestaña y Cola`, `Menús Desplegables y Acciones en Lote`, `Entidades de Facturación`, `Filtros de Estado de Protocolo`, `Pantalla de Configuración`, `Utilidades`, `Componentes de la App`, `Tipos Compartidos`, `Componentes de la App (3)`, `Pantalla de Protocolos (2)`, `Componentes UI Base`, `Community 48`, `Community 53`, `Utilidades (5)`, `Utilidades (7)`, `Pantalla de Protocolos (3)`, `Pantalla de Protocolos (4)`, `Componentes Compartidos (6)`, `Community 90`, `Community 94`, `Community 95`, `Community 122`, `Community 123`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Why does `useApi()` connect `Diálogos y Tarjetas de Protocolo` to `Diálogos de Configuración`, `Forma de Pago y Facturación ARCA`, `Configuración de Análisis y Precios`, `Manejo de Errores de API`, `Configuración de Endpoints`, `Enrolamiento de Segundo Factor`, `Campos de Formulario`, `Valores de Referencia y Determinaciones`, `Búsqueda Global`, `Caja del Día y Pendientes`, `Selección de Análisis en el Ingreso`, `Título de Pestaña y Cola`, `Menús Desplegables y Acciones en Lote`, `Entidades de Facturación`, `Filtros de Estado de Protocolo`, `Utilidades`, `Componentes de la App`, `Tipos Compartidos`, `Componentes de la App (3)`, `Componentes de la App (4)`, `Permisos de Configuración de la API`, `Componentes UI Base`, `Ingreso de Pacientes`, `Utilidades (7)`, `Pantalla de Protocolos (3)`, `Hooks de Datos (5)`, `Componentes Compartidos (6)`, `Community 94`, `Community 95`, `Community 123`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `Button()` connect `Diálogos de Configuración` to `Diálogos y Tarjetas de Protocolo`, `Forma de Pago y Facturación ARCA`, `Primitivas UI (sheet, accordion)`, `Configuración de Análisis y Precios`, `Manejo de Errores de API`, `Configuración de Endpoints`, `Diálogos de Reportes y Roles`, `Enrolamiento de Segundo Factor`, `Valores de Referencia y Determinaciones`, `Tarjetas de Perfil y Paciente`, `Búsqueda Global`, `Caja del Día y Pendientes`, `Selección de Análisis en el Ingreso`, `Avatares de Auditoría y Tablas`, `Título de Pestaña y Cola`, `Menús Desplegables y Acciones en Lote`, `Entidades de Facturación`, `Filtros de Estado de Protocolo`, `Pantalla de Configuración`, `Utilidades`, `Componentes de la App`, `Tipos Compartidos`, `Componentes de la App (3)`, `Componentes de la App (4)`, `Permisos de Configuración de la API`, `Componentes UI Base`, `Community 48`, `Ingreso de Pacientes`, `Utilidades (7)`, `Pantalla de Protocolos (3)`, `Pantalla de Protocolos (4)`, `Pantalla de Protocolos (5)`, `Componentes Compartidos (6)`, `Community 94`, `Community 95`, `Community 123`?**
   _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **What connects `Caveman compress scripts.  This package provides tools to compress natural langu`, `Heuristic denylist for files that must never be shipped to a third-party API.`, `Strip outer ```markdown ... ``` fence when it wraps the entire output.` to the rest of the system?**
-  _873 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.07792207792207792 - nodes in this community are weakly interconnected._
-- **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.08627450980392157 - nodes in this community are weakly interconnected._
+  _885 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Diálogos y Tarjetas de Protocolo` be split into smaller, more focused modules?**
+  _Cohesion score 0.0963265306122449 - nodes in this community are weakly interconnected._
+- **Should `Diálogos de Configuración` be split into smaller, more focused modules?**
+  _Cohesion score 0.08043775649794802 - nodes in this community are weakly interconnected._

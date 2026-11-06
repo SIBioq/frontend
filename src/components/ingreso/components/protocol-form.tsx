@@ -1,6 +1,6 @@
 "use client"
 
-import type { KeyboardEvent } from "react"
+import type { KeyboardEvent, ReactNode } from "react"
 import {
   AlertTriangle,
   CheckCircle2,
@@ -285,6 +285,8 @@ interface ProtocolFormProps {
   onExtraAmountsChange: (amounts: { material_descartable_amount: string; derivacion_amount: string }) => void
   onCoseguroChange: (value: string) => void
   onUnplannedTransactionsChange: (items: UnplannedTransactionInput[]) => void
+  /** «Autorizar en Kitsun», debajo de la tabla, cuando la obra social se autoriza por ahí. */
+  kitsun?: ReactNode
 }
 
 export function ProtocolForm({
@@ -335,6 +337,7 @@ export function ProtocolForm({
   onExtraAmountsChange,
   onCoseguroChange,
   onUnplannedTransactionsChange,
+  kitsun,
 }: ProtocolFormProps) {
   const isAnonymousPatient = Boolean(patient?.is_anonymous)
   const enEfectivo = parseMonto(pagoEfectivo)
@@ -619,6 +622,8 @@ export function ProtocolForm({
           forcePrivateAnalyses={shouldShowPreauth && preauthStatus === "no_trajo"}
           quoteById={quoteById}
         />
+
+        {kitsun}
 
         {/* TODOS LOS COBROS DE LA OBRA SOCIAL VAN DESPUÉS DE LOS ANÁLISIS
             ==============================================================

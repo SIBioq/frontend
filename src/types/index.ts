@@ -2,6 +2,8 @@
 // TIPOS CENTRALIZADOS - SISTEMA DE LABORATORIO
 // ============================================================================
 
+import type { ResultadoKitsun } from "@/lib/puente-kitsun"
+
 // Tipos base del sistema
 export interface BaseEntity {
   id: number
@@ -341,6 +343,8 @@ export interface Insurance {
   charges_material_descartable?: boolean
   charges_derivacion?: boolean
   requires_preauthorization?: boolean
+  /** Id de la obra social en Kitsun (APROSS = 15). null: no se autoriza ahí. */
+  kitsun_integracion?: number | null
   /** La OOSS factura por Centro o Clínica según la preautorización: se elige en el ingreso. */
   chooses_billing_entity?: boolean
   /** El paciente paga como particular y la OOSS le reintegra después. */
@@ -798,6 +802,7 @@ export interface Protocol {
     charges_material_descartable?: boolean
     charges_derivacion?: boolean
     requires_preauthorization?: boolean
+    kitsun_integracion?: number | null
   }
   affiliate_number: string
   status: ProtocolStatus
@@ -1013,6 +1018,8 @@ export interface CreateProtocolInput {
   derivacion_amount_override?: string
   details: ProtocolDetailInput[]
   unplanned_transactions_input?: UnplannedTransactionInput[]
+  /** Lo que autorizó Kitsun desde el ingreso, antes de crear el protocolo. */
+  autorizacion_kitsun?: ResultadoKitsun
 }
 
 export interface Signature {
