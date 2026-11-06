@@ -118,15 +118,6 @@ export function Diferencia({
 export type Tema = "pacientes" | "plata" | "papeles" | "obras" | "tiempos" | "urgente"
 
 // Clases enteras, no armadas con template: Tailwind sólo genera las que lee.
-const FRANJA: Record<Tema, string> = {
-  pacientes: "border-t-tema-pacientes",
-  plata: "border-t-tema-plata",
-  papeles: "border-t-tema-papeles",
-  obras: "border-t-tema-obras",
-  tiempos: "border-t-tema-tiempos",
-  urgente: "border-t-tema-urgente",
-}
-
 const ICONO: Record<Tema, string> = {
   pacientes: "bg-tema-pacientes-suave text-tema-pacientes",
   plata: "bg-tema-plata-suave text-tema-plata",
@@ -158,14 +149,15 @@ export function TituloDeBloque({
   )
 }
 
-/** Una tarjeta del inicio: la franja de su tema arriba, del mismo vidrio que el resto de la app. */
+/**
+ * Una tarjeta del inicio, del mismo vidrio que el resto de la app. El tema se
+ * ve en el ícono del título; la franja de color que llevaba arriba se sacó.
+ */
 export function Bloque({
-  tema,
   posicion,
   children,
   className = "",
 }: {
-  tema: Tema
   posicion: number
   children: ReactNode
   className?: string
@@ -173,7 +165,7 @@ export function Bloque({
   return (
     <section
       style={retraso(posicion)}
-      className={`flex min-w-0 flex-col gap-3 rounded-lg border border-t-[3px] border-slate-200 ${FRANJA[tema]} bg-white p-4 shadow-sm sm:p-5 ${ENTRADA_ABAJO} ${className}`}
+      className={`flex min-w-0 flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5 ${ENTRADA_ABAJO} ${className}`}
     >
       {children}
     </section>

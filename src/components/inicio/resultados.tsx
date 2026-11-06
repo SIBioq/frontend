@@ -13,10 +13,11 @@ const verLos = (n: number, que: string) => (n === 1 ? `Ver el ${que} →` : `Ver
 /**
  * Una pila: toda la tarjeta es el enlace a la lista ya filtrada.
  *
- * Las de carga y validación llevan el borde izquierdo del color de su estado,
- * el mismo que las filas de Protocolos: se aprende una vez y sirve en las dos
- * pantallas. Urgentes va en rosa, su tema. Las tres miden lo mismo: la
- * comparación con hace una semana queda siempre al pie.
+ * Las de carga y validación llevan el ícono del color de su estado, el mismo
+ * que las filas de Protocolos: se aprende una vez y sirve en las dos
+ * pantallas. Urgentes va en rosa, su tema. Sin franja de color al costado: se
+ * sacó a pedido, como la de arriba de las tarjetas. Las tres miden lo mismo:
+ * la comparación con hace una semana queda siempre al pie.
  */
 function Tarjeta({
   titulo,
@@ -40,10 +41,10 @@ function Tarjeta({
   return (
     <Link
       to={enlace}
-      className={`grid h-full grid-cols-[1fr_auto] grid-rows-[auto_auto_auto_1fr] items-center gap-x-3 gap-y-0.5 rounded-lg border border-l-4 px-4 py-3.5 no-underline shadow-sm transition hover:border-[#204983] hover:shadow-[0_0_0_1px_#204983] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204983]/40 ${
+      className={`grid h-full grid-cols-[1fr_auto] grid-rows-[auto_auto_auto_1fr] items-center gap-x-3 gap-y-0.5 rounded-lg border px-4 py-3.5 no-underline shadow-sm transition hover:border-[#204983] hover:shadow-[0_0_0_1px_#204983] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#204983]/40 ${
         urgente
-          ? "border-rose-200 border-l-rose-500 bg-tema-urgente-suave text-rose-800"
-          : `border-slate-200 bg-white text-slate-900 ${estilo.border}`
+          ? "border-rose-200 bg-tema-urgente-suave text-rose-800"
+          : "border-slate-200 bg-white text-slate-900"
       }`}
     >
       <span className={`text-sm font-medium ${urgente ? "" : "text-slate-600"}`}>{titulo}</span>
@@ -68,7 +69,7 @@ export default function Resultados({ datos, posicion }: { datos: Inicio; posicio
   const { por_cargar: cargar, por_validar: validar, urgentes } = r
 
   return (
-    <Bloque tema="pacientes" posicion={posicion}>
+    <Bloque posicion={posicion}>
       <div className="flex flex-col gap-1">
         <TituloDeBloque tema="pacientes" icono={ListChecks}>
           Resultados

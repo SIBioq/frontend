@@ -22,7 +22,7 @@ export default function Facturacion({ datos, posicion }: { datos: Inicio; posici
   const hasta = fecha(datos.referencia).getDate()
 
   return (
-    <Bloque tema="obras" posicion={posicion} className="gap-2.5">
+    <Bloque posicion={posicion} className="gap-2.5">
       <TituloDeBloque tema="obras" icono={Receipt}>
         Facturación
       </TituloDeBloque>

@@ -187,7 +187,7 @@ export default function Caja({
         : ""
 
   return (
-    <Bloque tema="plata" posicion={posicion} className="gap-3.5">
+    <Bloque posicion={posicion} className="gap-3.5">
       <div className="flex flex-wrap items-center gap-2">
         <TituloDeBloque tema="plata" icono={Wallet}>
           Caja
