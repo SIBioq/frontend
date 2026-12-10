@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query"
 import { queryClient } from "./lib/query-client"
 
 import { AuthProvider } from "./contexts/auth-context"
+import { TemporadaProvider } from "./contexts/temporada-context"
 import { RouteChangeListener } from "./components/route-change-listener"
 import { TituloDePestana } from "./components/titulo-de-pestana"
 import { Layout } from "./components/layout"
@@ -59,6 +60,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <TemporadaProvider>
         <div className="min-h-screen bg-[#adadad] relative">
           <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden">
             <img
@@ -249,6 +251,7 @@ function App() {
             />
           </div>
         </div>
+        </TemporadaProvider>
       </AuthProvider>
     </QueryClientProvider>
   )
