@@ -9,6 +9,7 @@ import { formaDeLaNavbar, type FormaDeLaNavbar } from "@/lib/forma-de-la-navbar"
 import { PanelDeContrasenaNueva } from "@/components/common/panel-de-contrasena-nueva"
 import { PanelDeRecuperacion } from "@/components/common/panel-de-recuperacion"
 import { TransicionLateral } from "@/components/common/transicion-lateral"
+import { LucesDelPanel, PesebreConEstrella } from "@/components/temporada"
 import { USER_ENDPOINTS } from "@/config/api"
 import { useApi } from "@/hooks/use-api"
 import { formatApiError, getErrorMessage } from "@/lib/api-error"
@@ -489,6 +490,8 @@ export default function Login() {
               ) : (
                 <div className="px-8 py-8">
                   <div className="text-center mb-8">
+                    {/* En las fiestas, el pesebre arriba del saludo. Fuera de temporada no ocupa lugar. */}
+                    <PesebreConEstrella alto={84} conHaz className="mb-2.5" />
                     <h1 className="text-2xl font-bold text-gray-800 mb-2">Bienvenido</h1>
                     <p className="text-gray-600 text-sm">Inicia sesión en tu cuenta</p>
                   </div>
@@ -600,6 +603,8 @@ export default function Login() {
             </TransicionLateral>
           </div>
         </div>
+        {/* Los foquitos de las fiestas, sobre el borde del panel. */}
+        <LucesDelPanel panel={panel} visibles={isPageLoaded && !saliendo} />
       </div>
     </div>
   )

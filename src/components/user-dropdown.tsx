@@ -7,6 +7,7 @@ import { LogOut } from "lucide-react"
 import useAuth from "@/contexts/auth-context"
 import { getVisibleUserMenuItems } from "@/config/user-menu-items"
 import { SessionNotificationToggle } from "@/components/session-notification-toggle"
+import { AdornoDelAvatar, InterruptorDeAdornos } from "@/components/temporada"
 import { useGotaDelMenu } from "@/hooks/use-gota-del-menu"
 import type { User } from "@/types"
 
@@ -34,18 +35,17 @@ const inicialesDe = (user: User) => {
 }
 
 function Avatar({ user }: { user: User }) {
-  if (user.photo) {
-    return (
-      <img
-        src={user.photo}
-        alt=""
-        className="h-8 w-8 flex-shrink-0 rounded-full border border-gray-300 object-cover"
-      />
-    )
-  }
   return (
-    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#204983] text-[13px] font-semibold tracking-[0.02em] text-white">
-      {inicialesDe(user)}
+    // `relative`: en las fiestas el avatar lleva puesto su adorno (gorrito, copas).
+    <span className="relative h-8 w-8 flex-shrink-0">
+      {user.photo ? (
+        <img src={user.photo} alt="" className="h-8 w-8 rounded-full border border-gray-300 object-cover" />
+      ) : (
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#204983] text-[13px] font-semibold tracking-[0.02em] text-white">
+          {inicialesDe(user)}
+        </span>
+      )}
+      <AdornoDelAvatar />
     </span>
   )
 }
@@ -209,6 +209,7 @@ export const MenuDeUsuario = forwardRef<HTMLDivElement, MenuDeUsuarioProps>(func
             </Link>
           ))}
           <hr className="mx-2 my-1.5 border-slate-100" />
+          <InterruptorDeAdornos onDone={() => onCerrar()} className={claseDeItem} />
           <SessionNotificationToggle
             itemDeMenu
             onDone={() => onCerrar()}
