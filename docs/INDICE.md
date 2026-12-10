@@ -2,6 +2,7 @@
 
 | Documento | Tema |
 |---|---|
+| [2026-12-10-adornos-de-temporada.md](2026-12-10-adornos-de-temporada.md) | Navidad y Año Nuevo: pesebre y estrella junto al logo, gorrito y copas en el avatar, saludo al entrar y luces en el login |
 | [2026-10-17-sin-contingencia.md](2026-10-17-sin-contingencia.md) | Fuera la pantalla `/contingencia`, el permiso, el diálogo de envío en cola y la API inyectada por la app de escritorio |
 | [2026-10-17-inicio-propuesto.md](2026-10-17-inicio-propuesto.md) | Inicio nuevo en un solo pedido, enlaces que abren listas filtradas y barra de navegación de tres formas |
 | [2026-10-15-vista-previa-en-celulares.md](2026-10-15-vista-previa-en-celulares.md) | Vista previa del informe: abrir la ventana en el toque (Safari) y páginas como imágenes en celulares |
