@@ -1,108 +1,109 @@
 /**
- * Almacenamiento seguro de tokens JWT y datos de sesión.
+ * La sesión del navegador, sin tokens al alcance de JavaScript.
  *
- * - Access token y refresh token van en cookies con flags de seguridad:
- *   - `Secure` (solo HTTPS) en producción
- *   - `SameSite=Strict` (mitiga CSRF y leak entre dominios)
- *   - `Path=/`
- *   - Expiración manejada con `Max-Age`
+ * DÓNDE ESTÁN LOS JWT
+ * ===================
+ * En cookies HttpOnly que pone el backend en su propio host (ver
+ * `backend/authentication/cookies.py`). El navegador las manda solo en cada
+ * pedido con `credentials: "include"`, y ningún script de la página puede
+ * leerlas: un XSS ya no se lleva una sesión de ocho horas. Para recibirlas, los
+ * pedidos que abren o renuevan la sesión mandan `X-Session-Transport: cookie`.
  *
- * - Los datos del usuario (no sensibles) siguen en sessionStorage para acceso rápido
- *   sin re-parsear cookies en cada renderizado.
+ * App (gestion.labsalud.com.ar) y API (api.labsalud.com.ar) son orígenes
+ * distintos del mismo sitio, así que las cookies `SameSite=Lax` viajan.
  *
- * Nota: estas cookies son accesibles desde JavaScript (no httpOnly) porque el frontend
- * necesita leerlas para enviarlas como `Authorization: Bearer`. El backend Django
- * autentica con JWT por header, no por cookie. La protección frente a XSS recae en
- * el CSP y en no inyectar HTML/JS de fuentes no confiables. Si en el futuro el backend
- * soporta autenticación por cookie httpOnly, sería trivial moverlo del lado del servidor.
+ * QUÉ QUEDA ACÁ
+ * =============
+ * En sessionStorage, por pestaña:
+ *   - una marca de que hay sesión abierta, para no tener que preguntarle al
+ *     servidor al recargar la página;
+ *   - el token CSRF, que el backend exige en toda escritura autenticada por
+ *     cookie (`X-CSRFToken`). No sirve para autenticar: sólo prueba que el
+ *     pedido lo armó esta app y no otro sitio;
+ *   - el perfil del usuario, para dibujar la pantalla.
  */
 
-const ACCESS_TOKEN_KEY = "access_token"
-const REFRESH_TOKEN_KEY = "refresh_token"
+const SESION_KEY = "sesion_por_cookie"
+const CSRF_KEY = "csrf_token"
 const USER_STORAGE_KEY = "user"
 
-// Cuánto vive la COOKIE. La expiración real la decide el backend
-// (`SIMPLE_JWT` en settings.py): access 15 min, refresh 8 horas. Acá se deja un
-// margen por encima para que el 401 y la renovación automática sean quienes
-// manejen el vencimiento, y no la desaparición silenciosa de la cookie.
-//
-// El refresh decía 7 días, y el comentario de al lado también. El backend
-// nunca emitió uno de 7 días: son 8 horas (`REFRESH_TOKEN_LIFETIME`). La
-// cookie sobrevivía seis días y medio a su propio token, así que al volver al
-// día siguiente el navegador mandaba un refresh vencido — presente pero
-// inválido, que es justo la condición que dispara varias renovaciones en
-// paralelo. Nueve horas: cubre las 8 con margen y se muere poco después.
-const ACCESS_TOKEN_MAX_AGE_SECONDS = 60 * 60 // 1 hora (margen sobre los 15 min del backend)
-const REFRESH_TOKEN_MAX_AGE_SECONDS = 60 * 60 * 9 // 9 horas (margen sobre las 8 del backend)
+// Las cookies que esta app escribía desde JavaScript, con el JWT legible.
+const COOKIES_VIEJAS = ["access_token", "refresh_token"]
 
-const isHttps = (): boolean => {
-  if (typeof window === "undefined") return true
-  return window.location.protocol === "https:"
+export const SESSION_TRANSPORT_HEADERS: Record<string, string> = {
+  "X-Session-Transport": "cookie",
 }
 
-const buildCookieAttributes = (maxAgeSeconds: number): string => {
-  const attrs = [`Path=/`, `Max-Age=${maxAgeSeconds}`, `SameSite=Strict`]
-  if (isHttps()) attrs.push("Secure")
-  return attrs.join("; ")
-}
+const METODOS_SEGUROS = new Set(["GET", "HEAD", "OPTIONS", "TRACE"])
 
-const setCookie = (name: string, value: string, maxAgeSeconds: number): void => {
-  if (typeof document === "undefined") return
-  const encoded = encodeURIComponent(value)
-  document.cookie = `${name}=${encoded}; ${buildCookieAttributes(maxAgeSeconds)}`
-}
-
-const getCookie = (name: string): string | null => {
-  if (typeof document === "undefined") return null
-  const cookies = document.cookie ? document.cookie.split("; ") : []
-  for (const raw of cookies) {
-    const eqIndex = raw.indexOf("=")
-    if (eqIndex === -1) continue
-    const cookieName = raw.slice(0, eqIndex)
-    if (cookieName === name) {
-      return decodeURIComponent(raw.slice(eqIndex + 1))
-    }
-  }
-  return null
-}
-
-const deleteCookie = (name: string): void => {
-  if (typeof document === "undefined") return
-  const attrs = [`Path=/`, `Max-Age=0`, `SameSite=Strict`]
-  if (isHttps()) attrs.push("Secure")
-  document.cookie = `${name}=; ${attrs.join("; ")}`
-}
-
-// ============================================================================
-// Tokens
-// ============================================================================
-
-export const getAccessToken = (): string | null => {
-  return getCookie(ACCESS_TOKEN_KEY)
-}
-
-export const getRefreshToken = (): string | null => {
-  return getCookie(REFRESH_TOKEN_KEY)
-}
-
-export const setAccessToken = (token: string): void => {
-  setCookie(ACCESS_TOKEN_KEY, token, ACCESS_TOKEN_MAX_AGE_SECONDS)
-}
-
-export const setRefreshToken = (token: string): void => {
-  setCookie(REFRESH_TOKEN_KEY, token, REFRESH_TOKEN_MAX_AGE_SECONDS)
-}
-
-export const clearTokens = (): void => {
-  deleteCookie(ACCESS_TOKEN_KEY)
-  deleteCookie(REFRESH_TOKEN_KEY)
-  // Limpieza defensiva de cualquier rastro en sessionStorage de versiones previas
+const leer = (clave: string): string | null => {
   try {
-    sessionStorage.removeItem(ACCESS_TOKEN_KEY)
-    sessionStorage.removeItem(REFRESH_TOKEN_KEY)
+    return sessionStorage.getItem(clave)
+  } catch {
+    return null
+  }
+}
+
+const escribir = (clave: string, valor: string): void => {
+  try {
+    sessionStorage.setItem(clave, valor)
   } catch {
     // ignore
   }
+}
+
+const borrar = (clave: string): void => {
+  try {
+    sessionStorage.removeItem(clave)
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Borra los JWT que la versión anterior dejaba en cookies legibles.
+ *
+ * Corre una vez, al cargar el módulo. Quien tenía la sesión abierta con la
+ * versión anterior vuelve a iniciar sesión una vez: esos tokens no sirven para
+ * el modo cookie y seguir guardándolos sería dejarlos a mano de un XSS.
+ */
+const borrarCookiesViejas = (): void => {
+  if (typeof document === "undefined") return
+  for (const nombre of COOKIES_VIEJAS) {
+    document.cookie = `${nombre}=; Path=/; Max-Age=0; SameSite=Strict`
+    borrar(nombre)
+  }
+}
+
+borrarCookiesViejas()
+
+// ============================================================================
+// Sesión
+// ============================================================================
+
+/** Anota que el backend abrió la sesión y guarda el CSRF que entregó. */
+export const guardarSesion = (csrfToken: string): void => {
+  escribir(SESION_KEY, "1")
+  escribir(CSRF_KEY, csrfToken)
+}
+
+/** Si esta pestaña tiene una sesión abierta. La valida el servidor en cada pedido. */
+export const haySesion = (): boolean => leer(SESION_KEY) === "1"
+
+export const getCsrfToken = (): string | null => leer(CSRF_KEY)
+
+export const setCsrfToken = (csrfToken: string): void => {
+  escribir(CSRF_KEY, csrfToken)
+}
+
+/**
+ * Las cabeceras que lleva todo pedido a la API con la sesión puesta: el CSRF,
+ * sólo en las escrituras, que son las únicas donde Django lo mira.
+ */
+export const cabecerasDeSesion = (method = "GET"): Record<string, string> => {
+  const csrf = getCsrfToken()
+  if (!csrf || METODOS_SEGUROS.has(method.toUpperCase())) return {}
+  return { "X-CSRFToken": csrf }
 }
 
 // ============================================================================
@@ -119,26 +120,24 @@ export const getStoredUser = <T = unknown>(): T | null => {
 }
 
 export const setStoredUser = (user: unknown): void => {
-  try {
-    sessionStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
-  } catch {
-    // ignore
-  }
+  escribir(USER_STORAGE_KEY, JSON.stringify(user))
 }
 
 export const clearStoredUser = (): void => {
-  try {
-    sessionStorage.removeItem(USER_STORAGE_KEY)
-  } catch {
-    // ignore
-  }
+  borrar(USER_STORAGE_KEY)
 }
 
 // ============================================================================
 // Limpieza completa de sesión (logout)
 // ============================================================================
 
+/**
+ * Olvida la sesión en esta pestaña. Las cookies HttpOnly no se pueden borrar
+ * desde acá: las borra el backend en `/auth/logout/` (ver `cierre-de-sesion.ts`).
+ */
 export const clearSession = (): void => {
-  clearTokens()
+  borrar(SESION_KEY)
+  borrar(CSRF_KEY)
   clearStoredUser()
+  borrarCookiesViejas()
 }

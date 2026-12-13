@@ -25,24 +25,23 @@ import type {
   User,
 } from "@/types"
 import {
+  SESSION_TRANSPORT_HEADERS,
   clearSession,
-  getAccessToken,
   getStoredUser,
-  setAccessToken,
-  setRefreshToken,
+  guardarSesion,
+  haySesion,
   setStoredUser,
 } from "@/lib/auth-storage"
 import { cerrarSesionEnElServidor } from "@/lib/cierre-de-sesion"
 import { refrescarSesion } from "@/lib/refresh-de-sesion"
 
-export interface TokenRefreshResponse {
-  access: string
-  refresh?: string
-}
-
+/**
+ * Lo que devuelve un login terminado en modo cookie. Los JWT no vienen: el
+ * backend los pone en cookies HttpOnly que esta app no puede leer. Viene el
+ * token CSRF para las escrituras.
+ */
 export interface AuthResponse {
-  access: string
-  refresh: string
+  csrf_token: string
   user: User
 }
 
@@ -89,7 +88,6 @@ export interface ConfirmTwoFactorEnrollmentParams {
 
 interface AuthContextType {
   user: User | null
-  token: string | null
   isAuthenticated: boolean
   isInitialized: boolean
   isLoading: boolean
@@ -172,7 +170,6 @@ const ENROLLMENT_EXPIRED_MESSAGE =
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null)
-  const [token, setToken] = useState<string | null>(null)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [isInitialized, setIsInitialized] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -242,15 +239,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = useCallback(
     (showToast = true) => {
-      // Primero el servidor, porque `clearSession()` borra el refresh token
-      // que hay que mandarle. No se espera: la pantalla cierra igual.
+      // Primero el servidor, porque `clearSession()` borra el CSRF que hay
+      // que mandarle. No se espera: la pantalla cierra igual.
       void cerrarSesionEnElServidor()
       clearSession()
       // Lo cacheado es de esta persona: quien entre después en la misma
       // pestaña no tiene que ver sus listados, ni siquiera un instante, ni
       // datos que su rol no le deja pedir.
       queryClient.clear()
-      setToken(null)
       setUser(null)
       setIsAuthenticated(false)
 
@@ -276,7 +272,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       clearSession()
       // Ver `logout`: sobre todo acá, que es el mostrador que quedó solo.
       queryClient.clear()
-      setToken(null)
       setUser(null)
       setIsAuthenticated(false)
       closeActiveNotification()
@@ -366,9 +361,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       expireSession("No se pudo renovar la sesión. Volvé a iniciar sesión.")
       return false
     }
-    // El token nuevo ya quedó guardado; se lee de ahí para no duplicar la
-    // fuente de verdad.
-    setToken(getAccessToken())
     return true
   }, [expireSession])
 
@@ -376,8 +368,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // por el segundo factor: ambos terminan con la misma respuesta del backend.
   const completeSession = useCallback(
     (data: AuthResponse, typedUsername?: string) => {
-      setAccessToken(data.access)
-      setRefreshToken(data.refresh)
+      guardarSesion(data.csrf_token)
       setStoredUser(data.user)
       try {
         localStorage.setItem("last_username", typedUsername || data.user.username)
@@ -385,7 +376,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // ignore
       }
 
-      setToken(data.access)
       setUser(data.user)
       setIsAuthenticated(true)
 
@@ -406,8 +396,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       try {
         const response = await fetch(AUTH_ENDPOINTS.TOKEN, {
           method: "POST",
+          // Pide la sesión en cookies HttpOnly; `include` hace que el
+          // navegador guarde las que pone la API, que es otro origen.
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
+            ...SESSION_TRANSPORT_HEADERS,
           },
           // El device_id le dice al backend si este equipo ya pasó por el
           // segundo factor dentro de la ventana de confianza.
@@ -482,8 +476,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       try {
         const response = await fetch(AUTH_ENDPOINTS.TOKEN_2FA, {
           method: "POST",
+          // Pide la sesión en cookies HttpOnly; `include` hace que el
+          // navegador guarde las que pone la API, que es otro origen.
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
+            ...SESSION_TRANSPORT_HEADERS,
           },
           body: JSON.stringify({
             ephemeral_token: ephemeralToken,
@@ -569,8 +567,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       try {
         const response = await fetch(AUTH_ENDPOINTS.TWO_FACTOR_SETUP, {
           method: "POST",
+          // Pide la sesión en cookies HttpOnly; `include` hace que el
+          // navegador guarde las que pone la API, que es otro origen.
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
+            ...SESSION_TRANSPORT_HEADERS,
           },
           body: JSON.stringify({ ephemeral_token: ephemeralToken, method }),
         })
@@ -616,8 +618,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       try {
         const response = await fetch(AUTH_ENDPOINTS.TWO_FACTOR_CONFIRM, {
           method: "POST",
+          // Pide la sesión en cookies HttpOnly; `include` hace que el
+          // navegador guarde las que pone la API, que es otro origen.
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
+            ...SESSION_TRANSPORT_HEADERS,
           },
           body: JSON.stringify({ ephemeral_token: ephemeralToken, code, device_id: getDeviceId() }),
         })
@@ -668,10 +674,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [])
 
   const refreshUser = useCallback(async () => {
-    const tokenValue = getAccessToken()
     const savedUser = getStoredUser<User>()
 
-    if (!tokenValue || !savedUser) {
+    // La sesión de verdad está en las cookies HttpOnly, que no se pueden leer;
+    // la marca dice que esta pestaña la abrió. Si ya venció, el primer pedido
+    // da 401, se renueva o se cierra la sesión.
+    if (!haySesion() || !savedUser) {
       setIsInitialized(true)
       return
     }
@@ -681,7 +689,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // cambió nada: sessionStorage.getItem + JSON.parse siempre da una
       // referencia nueva, así que sin esto cada cambio de ruta (ver
       // route-change-listener.tsx) tiraba abajo el bail-out de React.
-      setToken((prev) => (prev === tokenValue ? prev : tokenValue))
       setUser((prev) => (prev && JSON.stringify(prev) === JSON.stringify(savedUser) ? prev : savedUser))
       setIsAuthenticated((prev) => (prev ? prev : true))
     } catch {
@@ -703,7 +710,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const value = useMemo(
     () => ({
       user,
-      token,
       isAuthenticated,
       isInitialized,
       isLoading,
@@ -721,7 +727,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }),
     [
       user,
-      token,
       isAuthenticated,
       isInitialized,
       isLoading,

@@ -1645,11 +1645,11 @@ export interface TwoFactorConfirmResponse {
 /**
  * `POST /auth/2fa/confirm/` cuando el alta se hace con el pase del login
  * (enrolamiento obligatorio): además de los códigos cierra el login, así que
- * trae también los tokens.
+ * trae también la sesión: el usuario y el CSRF (los JWT quedan en cookies
+ * HttpOnly).
  */
 export interface TwoFactorEnrollmentConfirmResponse extends TwoFactorConfirmResponse {
-  access: string
-  refresh: string
+  csrf_token: string
   user: User
 }
 
