@@ -100,9 +100,10 @@ export const MEDICAL_ENDPOINTS = {
   /** Configuración › Autorizaciones: Kitsun y las obras sociales que se autorizan ahí. */
   PAGINAS_DE_AUTORIZACION: buildApiUrl("/medicale/paginas-de-autorizacion/"),
   PAGINA_DE_AUTORIZACION: (tipo: string) => buildApiUrl(`/medicale/paginas-de-autorizacion/${tipo}/`),
-  /** POST: usuario y clave en claro, para que la extensión inicie sesión. Queda auditado. */
-  CREDENCIALES_DE_AUTORIZACION: (tipo: string) =>
-    buildApiUrl(`/medicale/paginas-de-autorizacion/${tipo}/credenciales/`),
+  /** POST: un pase de un solo uso para la extensión. La página nunca ve el usuario ni la clave. */
+  PASE_DE_AUTORIZACION: (tipo: string) => buildApiUrl(`/medicale/paginas-de-autorizacion/${tipo}/pase/`),
+  /** Donde la extensión canjea el pase, desde su service worker. La página no lo llama nunca. */
+  CANJE_DE_AUTORIZACION: (tipo: string) => buildApiUrl(`/medicale/paginas-de-autorizacion/${tipo}/canjear/`),
 } as const
 
 export const CATALOG_ENDPOINTS = {

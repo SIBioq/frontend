@@ -33,42 +33,46 @@
  */
 
 import { AUTH_ENDPOINTS } from "@/config/api"
-import { getRefreshToken, setAccessToken, setRefreshToken } from "@/lib/auth-storage"
+import { SESSION_TRANSPORT_HEADERS, getCsrfToken, haySesion, setCsrfToken } from "@/lib/auth-storage"
 
 interface TokenRefreshResponse {
-  access: string
-  refresh?: string
+  csrf_token?: string
 }
 
 /** La renovación en curso, si hay alguna. */
 let vueloEnCurso: Promise<boolean> | null = null
 
 async function pedirTokenNuevo(): Promise<boolean> {
-  const refresh = getRefreshToken()
-  if (!refresh) return false
+  // El refresh viaja solo, en su cookie HttpOnly (con path `/auth/`). Lo que
+  // pone la página es el CSRF: sin él, el backend no renueva, porque si no
+  // cualquier sitio podría rotarle la sesión a alguien.
+  const csrf = getCsrfToken()
+  if (!haySesion() || !csrf) return false
 
   const respuesta = await fetch(AUTH_ENDPOINTS.TOKEN_REFRESH, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh }),
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": csrf,
+      ...SESSION_TRANSPORT_HEADERS,
+    },
+    body: JSON.stringify({}),
     mode: "cors",
+    credentials: "include",
   })
 
   if (!respuesta.ok) return false
 
-  const datos: TokenRefreshResponse = await respuesta.json()
-  setAccessToken(datos.access)
-  // Con la rotación activa el backend manda un refresh nuevo en cada
-  // renovación. Guardarlo es lo que evita seguir usando el anterior, que en
-  // cuanto exista la blacklist va a estar quemado.
-  if (datos.refresh) setRefreshToken(datos.refresh)
+  // Las cookies nuevas (access, y refresh rotado) ya las guardó el navegador.
+  const datos: TokenRefreshResponse = await respuesta.json().catch(() => ({}))
+  if (datos.csrf_token) setCsrfToken(datos.csrf_token)
   return true
 }
 
 /**
  * Renueva el access token. Si ya hay una renovación en curso, espera a esa.
  *
- * Devuelve `true` si al terminar hay un access token nuevo guardado. Qué hacer
+ * Devuelve `true` si al terminar el navegador tiene un access token nuevo. Qué hacer
  * con el `false` lo decide quien llama: `auth-context` cierra la sesión con un
  * aviso, `use-api` deja que la request original falle.
  */

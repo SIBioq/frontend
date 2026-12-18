@@ -3,7 +3,7 @@
 import { useCallback } from "react"
 import { useLoading } from "@/hooks/use-loading"
 import { API_CONFIG } from "@/config/api"
-import { clearSession, getAccessToken } from "@/lib/auth-storage"
+import { cabecerasDeSesion, clearSession, getCsrfToken } from "@/lib/auth-storage"
 import { marcarTodoComoViejo } from "@/lib/query-client"
 import { refrescarSesion } from "@/lib/refresh-de-sesion"
 import { dispatchSessionExpiredEvent } from "@/lib/session-events"
@@ -89,10 +89,11 @@ export const useApi = () => {
           requestHeaders["Content-Type"] = "application/json"
         }
 
-        const token = getAccessToken()
-        if (token) {
-          requestHeaders.Authorization = `Bearer ${token}`
-        }
+        // El JWT viaja solo, en la cookie HttpOnly de la API
+        // (`credentials: "include"`). Lo que pone la página es el CSRF de las
+        // escrituras. Se lee en cada intento: después de un refresh puede ser
+        // otro.
+        Object.assign(requestHeaders, cabecerasDeSesion(method))
 
         const controller = new AbortController()
         const timeoutId = setTimeout(() => controller.abort(), timeout)
@@ -123,6 +124,7 @@ export const useApi = () => {
             body: requestBody,
             signal: controller.signal,
             mode: "cors",
+            credentials: "include",
           })
 
           clearTimeout(timeoutId)
@@ -144,7 +146,7 @@ export const useApi = () => {
         let clave: string | null = null
         if (esEscritura) {
           try {
-            const sesion = getAccessToken() || "anon"
+            const sesion = getCsrfToken() || "anon"
             clave = `${sesion}:${method}:${url}:${JSON.stringify(body ?? null)}`
           } catch {
             // Un body no serializable no se puede deduplicar de forma segura.

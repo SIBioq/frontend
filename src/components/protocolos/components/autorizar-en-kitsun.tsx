@@ -14,9 +14,9 @@ import {
   pedirAutorizacion,
   versionAlMenos,
   versionDeLaExtension,
-  VERSION_CON_LOGIN,
+  VERSION_CON_PASE,
   type ClaveKitsun,
-  type CredencialesKitsun,
+  type PaseKitsun,
   type PedidoKitsun,
   type ResultadoKitsun,
 } from "@/lib/puente-kitsun"
@@ -68,8 +68,9 @@ export function BotonKitsun({
   const [paso, setPaso] = useState<Paso>("libre")
   const acuse = useRef<number | null>(null)
   const pedidoEnCurso = useRef<PedidoKitsun | null>(null)
-  // Sólo mientras dura el pedido, para «Abrir Kitsun»; nunca en el estado.
-  const credenciales = useRef<CredencialesKitsun | null>(null)
+  // El pase de un solo uso para que la extensión entre sola a Kitsun. Se
+  // manda una vez; «Abrir Kitsun» pide otro.
+  const pase = useRef<PaseKitsun | null>(null)
   // El listener se arma una sola vez por clave; lo que cambia se lee de acá.
   const vivo = useRef({ paso, alVolver })
   useEffect(() => {
@@ -105,14 +106,14 @@ export function BotonKitsun({
       }
       if (mensaje.tipo === "cancelado") {
         cortarAcuse()
-        credenciales.current = null
+        pase.current = null
         setPaso("libre")
         toast.info("Se canceló la autorización en Kitsun.", { duration: TOAST_DURATION })
         return
       }
       if (mensaje.tipo === "error") {
         cortarAcuse()
-        credenciales.current = null
+        pase.current = null
         setPaso("libre")
         toast.error(mensaje.mensaje || "Kitsun no autorizó la orden.", { duration: TOAST_DURATION })
         return
@@ -130,7 +131,7 @@ export function BotonKitsun({
         })
       } finally {
         pedidoEnCurso.current = null
-        credenciales.current = null
+        pase.current = null
         setPaso("libre")
       }
     })
@@ -144,11 +145,12 @@ export function BotonKitsun({
   /** Le pasa el pedido a la extensión; si no acusa recibo, no está escuchando. */
   const mandar = (pedido: PedidoKitsun) => {
     if (acuse.current !== null) window.clearTimeout(acuse.current)
-    pedirAutorizacion(pedido, credenciales.current)
+    pedirAutorizacion(pedido, pase.current)
+    pase.current = null
     acuse.current = window.setTimeout(() => {
       acuse.current = null
       pedidoEnCurso.current = null
-      credenciales.current = null
+      pase.current = null
       setPaso("libre")
       toast.error("La extensión de Kitsun no respondió. Recargá esta página y probá de nuevo.", {
         duration: TOAST_DURATION,
@@ -157,16 +159,18 @@ export function BotonKitsun({
   }
 
   /**
-   * Usuario y clave de Kitsun del laboratorio, si están cargados y la
-   * extensión los sabe usar. Sin ellos se sigue igual: se inicia sesión a mano.
+   * Un pase para que la extensión entre sola a Kitsun con la cuenta del
+   * laboratorio, si está cargada y la extensión lo sabe canjear. El usuario y
+   * la clave nunca pasan por esta página. Sin pase se sigue igual: se inicia
+   * sesión a mano.
    */
-  const traerCredenciales = async (): Promise<CredencialesKitsun | null> => {
-    if (!extension || !versionAlMenos(extension, VERSION_CON_LOGIN)) return null
+  const traerPase = async (): Promise<PaseKitsun | null> => {
+    if (!extension || !versionAlMenos(extension, VERSION_CON_PASE)) return null
     try {
-      const respuesta = await apiRequest(MEDICAL_ENDPOINTS.CREDENCIALES_DE_AUTORIZACION("kitsun"), { method: "POST" })
+      const respuesta = await apiRequest(MEDICAL_ENDPOINTS.PASE_DE_AUTORIZACION("kitsun"), { method: "POST" })
       if (!respuesta.ok) return null
-      const datos: { usuario: string; clave: string | null } = await respuesta.json()
-      return datos.usuario && datos.clave ? { usuario: datos.usuario, clave: datos.clave } : null
+      const datos: { pase: string | null } = await respuesta.json()
+      return datos.pase ? { valor: datos.pase, canje: MEDICAL_ENDPOINTS.CANJE_DE_AUTORIZACION("kitsun") } : null
     } catch {
       return null
     }
@@ -179,7 +183,7 @@ export function BotonKitsun({
       if (!pedido.practicas.some((p) => !p.lo_agrega_kitsun)) {
         throw new Error("No hay análisis del nomenclador para autorizar en Kitsun.")
       }
-      credenciales.current = await traerCredenciales()
+      pase.current = await traerPase()
       pedidoEnCurso.current = pedido
       setPaso("en-kitsun")
       mandar(pedido)
@@ -232,7 +236,11 @@ export function BotonKitsun({
             <button
               type="button"
               className="font-medium underline-offset-2 hover:underline"
-              onClick={() => pedidoEnCurso.current && mandar(pedidoEnCurso.current)}
+              onClick={async () => {
+                if (!pedidoEnCurso.current) return
+                pase.current = await traerPase()
+                if (pedidoEnCurso.current) mandar(pedidoEnCurso.current)
+              }}
             >
               Abrir Kitsun
             </button>
@@ -241,7 +249,7 @@ export function BotonKitsun({
               className="font-medium underline-offset-2 hover:underline"
               onClick={() => {
                 pedidoEnCurso.current = null
-                credenciales.current = null
+                pase.current = null
                 setPaso("libre")
               }}
             >

@@ -8,7 +8,7 @@
  * El contrato está repetido en `kitsun-extension/src/contrato.js`: si cambia uno,
  * cambia el otro.
  *
- *   página → extensión   { canal, de: "pagina", tipo: "autorizar", pedido, credenciales? }
+ *   página → extensión   { canal, de: "pagina", tipo: "autorizar", pedido, pase? }
  *   extensión → página   { canal, de: "extension", tipo: "lista", version }
  *                        { canal, de: "extension", tipo: "recibido" | "cancelado", protocolo }
  *                        { canal, de: "extension", tipo: "error", protocolo, mensaje }
@@ -20,10 +20,13 @@
  * La extensión no tiene credenciales de SIBIOQ: el resultado vuelve a la
  * página, y es la página la que lo manda al backend con su sesión.
  *
- * `credenciales` son el usuario y la clave de Kitsun del laboratorio
- * (Configuración › Autorizaciones), para que la extensión inicie sesión sola.
- * Van sólo si la extensión los sabe usar (`VERSION_CON_LOGIN`) y no se guardan
- * en la página.
+ * `pase` ({ valor, canje }) sirve para que la extensión inicie sesión sola en
+ * Kitsun con la cuenta del laboratorio (Configuración › Autorizaciones). La
+ * página NUNCA ve el usuario ni la clave: este mensaje lo puede leer cualquier
+ * script de la pestaña. La página pide un pase de un solo uso
+ * (`POST …/kitsun/pase/`) y la extensión lo canjea desde su service worker en
+ * `canje`, con la cookie de sesión HttpOnly y su propio origen. El pase solo no
+ * le sirve a nadie más. Va sólo si la extensión lo sabe usar (`VERSION_CON_PASE`).
  */
 
 export const CANAL_KITSUN = "sibioq-kitsun"
@@ -31,14 +34,20 @@ export const CANAL_KITSUN = "sibioq-kitsun"
 /** Desde esta versión la extensión acepta pedidos de un ingreso sin crear. */
 export const VERSION_PARA_EL_INGRESO = "0.2.0"
 
-/** Desde esta versión la extensión inicia sesión en Kitsun con las credenciales. */
-export const VERSION_CON_LOGIN = "0.5.0"
+/**
+ * Desde esta versión la extensión canjea el pase y entra sola a Kitsun. Las
+ * 0.5 y 0.6 recibían el usuario y la clave por la página: ya no se mandan, y
+ * con esas versiones se inicia sesión a mano.
+ */
+export const VERSION_CON_PASE = "0.7.0"
 
 export type ClaveKitsun = number | `ingreso-${string}`
 
-export interface CredencialesKitsun {
-  usuario: string
-  clave: string
+export interface PaseKitsun {
+  /** El pase de un solo uso; vence en un par de minutos. */
+  valor: string
+  /** La URL donde la extensión lo canjea. */
+  canje: string
 }
 
 /**
@@ -138,9 +147,9 @@ export function versionDeLaExtension(): string | null {
   return document.documentElement.dataset.sibioqKitsun || null
 }
 
-export function pedirAutorizacion(pedido: PedidoKitsun, credenciales: CredencialesKitsun | null = null) {
+export function pedirAutorizacion(pedido: PedidoKitsun, pase: PaseKitsun | null = null) {
   window.postMessage(
-    { canal: CANAL_KITSUN, de: "pagina", tipo: "autorizar", pedido, ...(credenciales ? { credenciales } : {}) },
+    { canal: CANAL_KITSUN, de: "pagina", tipo: "autorizar", pedido, ...(pase ? { pase } : {}) },
     window.location.origin,
   )
 }
