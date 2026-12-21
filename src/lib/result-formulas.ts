@@ -215,15 +215,102 @@ const resolveRelativeCode = (
   return `${currentAnalysisCode}_${relativeMatch[1].padStart(3, "0")}`
 }
 
-const evaluateExpression = (expression: string): number | null => {
-  if (!/^[\d+\-*/().\s*]+$/.test(expression)) return null
+/**
+ * LA CUENTA SE RESUELVE ACÁ, SIN `Function()`
+ * ==========================================
+ * Antes la expresión ya reemplazada se ejecutaba con `Function(...)`. La
+ * Content-Security-Policy de producción (`vercel.json`) no permite
+ * `'unsafe-eval'`, así que el navegador lo bloqueaba, el `catch` devolvía
+ * `null` y TODAS las fórmulas quedaban como "pendientes" en producción, aunque
+ * en `npm run dev` —que no manda esas cabeceras— funcionaban.
+ *
+ * En vez de abrir la CSP, la cuenta se resuelve con un parser de descenso
+ * recursivo que acepta exactamente lo que podía aceptar antes: números,
+ * `+ - * /`, potencia `**`, signo unario y paréntesis. Cualquier otra cosa
+ * devuelve `null`, igual que el filtro anterior.
+ *
+ * Precedencia: paréntesis > potencia (asocia a la derecha) > signo unario >
+ * `* /` > `+ -`. `-2 ** 2` da -4, como en la notación matemática.
+ */
+const TOKEN_ARITMETICO = /\s*(?:(\d+(?:\.\d+)?(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?)|(\*\*|[+\-*/()]))/iy
 
-  try {
-    const result = Function(`"use strict"; return (${expression})`)()
-    return typeof result === "number" && Number.isFinite(result) ? result : null
-  } catch {
-    return null
+const tokenizarExpresion = (expression: string): string[] | null => {
+  const tokens: string[] = []
+  TOKEN_ARITMETICO.lastIndex = 0
+  while (TOKEN_ARITMETICO.lastIndex < expression.length) {
+    if (/^\s*$/.test(expression.slice(TOKEN_ARITMETICO.lastIndex))) break
+    const match = TOKEN_ARITMETICO.exec(expression)
+    if (!match) return null
+    tokens.push(match[1] ?? match[2])
   }
+  return tokens
+}
+
+const evaluateExpression = (expression: string): number | null => {
+  const tokens = tokenizarExpresion(expression)
+  if (!tokens || tokens.length === 0) return null
+  let posicion = 0
+
+  const ver = (): string | undefined => tokens[posicion]
+  const consumir = (): string | undefined => tokens[posicion++]
+
+  // Cada nivel devuelve `null` ante algo mal formado y corta hacia arriba.
+  const suma = (): number | null => {
+    let acumulado = producto()
+    while (acumulado !== null && (ver() === "+" || ver() === "-")) {
+      const operador = consumir()
+      const derecha = producto()
+      if (derecha === null) return null
+      acumulado = operador === "+" ? acumulado + derecha : acumulado - derecha
+    }
+    return acumulado
+  }
+
+  const producto = (): number | null => {
+    let acumulado = unario()
+    while (acumulado !== null && (ver() === "*" || ver() === "/")) {
+      const operador = consumir()
+      const derecha = unario()
+      if (derecha === null) return null
+      acumulado = operador === "*" ? acumulado * derecha : acumulado / derecha
+    }
+    return acumulado
+  }
+
+  const unario = (): number | null => {
+    if (ver() === "-" || ver() === "+") {
+      const signo = consumir()
+      const valor = unario()
+      if (valor === null) return null
+      return signo === "-" ? -valor : valor
+    }
+    return potencia()
+  }
+
+  const potencia = (): number | null => {
+    const base = primario()
+    if (base === null) return null
+    if (ver() !== "**") return base
+    consumir()
+    const exponente = unario()
+    return exponente === null ? null : base ** exponente
+  }
+
+  const primario = (): number | null => {
+    const token = consumir()
+    if (token === undefined) return null
+    if (token === "(") {
+      const valor = suma()
+      if (valor === null || consumir() !== ")") return null
+      return valor
+    }
+    const numero = Number(token)
+    return /^[\d.]/.test(token) && Number.isFinite(numero) ? numero : null
+  }
+
+  const result = suma()
+  if (posicion !== tokens.length) return null
+  return result !== null && Number.isFinite(result) ? result : null
 }
 
 /**

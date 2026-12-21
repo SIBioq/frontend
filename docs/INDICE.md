@@ -2,6 +2,7 @@
 
 | Documento | Tema |
 |---|---|
+| [2026-12-21-formulas-sin-eval.md](2026-12-21-formulas-sin-eval.md) | Fórmulas calculadas sin `Function()`: la CSP de producción las bloqueaba a todas |
 | [2026-12-10-adornos-de-temporada.md](2026-12-10-adornos-de-temporada.md) | Navidad y Año Nuevo: pesebre y estrella junto al logo, gorrito y copas en el avatar, saludo al entrar y luces en el login |
 | [2026-10-17-sin-contingencia.md](2026-10-17-sin-contingencia.md) | Fuera la pantalla `/contingencia`, el permiso, el diálogo de envío en cola y la API inyectada por la app de escritorio |
 | [2026-10-17-inicio-propuesto.md](2026-10-17-inicio-propuesto.md) | Inicio nuevo en un solo pedido, enlaces que abren listas filtradas y barra de navegación de tres formas |
