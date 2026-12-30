@@ -2,6 +2,7 @@
 
 | Documento | Tema |
 |---|---|
+| [2026-12-30-analisis-duplicado.md](2026-12-30-analisis-duplicado.md) | El mismo análisis más de una vez en un protocolo: cartel de confirmación, etiqueta «Duplicado», y resultados, fórmulas e informe por detalle |
 | [2026-12-21-formulas-sin-eval.md](2026-12-21-formulas-sin-eval.md) | Fórmulas calculadas sin `Function()`: la CSP de producción las bloqueaba a todas |
 | [2026-12-10-adornos-de-temporada.md](2026-12-10-adornos-de-temporada.md) | Navidad y Año Nuevo: pesebre y estrella junto al logo, gorrito y copas en el avatar, saludo al entrar y luces en el login |
 | [2026-10-17-sin-contingencia.md](2026-10-17-sin-contingencia.md) | Fuera la pantalla `/contingencia`, el permiso, el diálogo de envío en cola y la API inyectada por la app de escritorio |
