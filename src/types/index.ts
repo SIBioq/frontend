@@ -579,7 +579,6 @@ export interface SubmoduloDeCorroboracion {
 export interface SubmoduloEvaluado {
   id: number
   protocol_detail: number
-  /** La pantalla agrupa por análisis, no por detalle del protocolo. */
   analysis: number
   nombre: string
   total_esperado: string
@@ -746,6 +745,10 @@ export interface ProtocolBillingBreakdown {
 export interface ProtocolDetail {
   id: number
   analysis: number
+  /** 1 si es el primero de ese análisis en el protocolo; 2, 3… si está repetido. */
+  numero_repeticion?: number
+  /** `name` ya viene con el número: «Hemocultivo (2)». */
+  es_duplicado?: boolean
   /** false: práctica administrativa; se lista en el protocolo pero no tiene resultados. */
   lleva_resultado?: boolean
   is_authorized: boolean
@@ -775,6 +778,8 @@ export interface ProtocolDetail {
 export interface ProtocolDetailInput {
   analysis: number
   is_authorized: boolean
+  /** Repetir un análisis se cobra: sin esto el servidor lo rechaza. */
+  confirmar_duplicado?: boolean
 }
 
 export interface Protocol {
@@ -1164,6 +1169,12 @@ export interface ResultDetermination {
 
 export interface ResultAnalysis {
   id: number
+  /** Lo que separa los resultados de un análisis de los de su repetición. */
+  protocol_detail_id?: number
+  /** 1 si es el primero de ese análisis en el protocolo; 2, 3… si está repetido. */
+  numero_repeticion?: number
+  /** `name` ya viene con el número: «Hemocultivo (2)». */
+  es_duplicado?: boolean
   name: string
   code: string
   is_urgent: boolean
@@ -1437,6 +1448,12 @@ export interface AppConfig {
 
 export interface SelectedAnalysis extends Analysis {
   is_authorized: boolean
+  /** Identifica la FILA. El `id` es del análisis y se repite. */
+  clave: string
+  /** Se aceptó el cartel de «ya está en este protocolo». */
+  confirmar_duplicado?: boolean
+  /** Sólo en los que el protocolo ya tiene guardados. */
+  numero_repeticion?: number
 }
 
 // ============================================================================

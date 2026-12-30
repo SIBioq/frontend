@@ -325,26 +325,16 @@ export function ProtocolCard({
     const date = reportDate.trim()
     const time = reportTime.trim()
     const reportableAnalyses = protocolDetails.filter((analysis) => isReportableAnalysis(analysis, reportType))
-    // `selectedReportAnalysisIds` guarda IDs de DETALLE (ProtocolDetail.id). Al
-    // backend hay que mandarle el analysis_id REAL (`detail.analysis`): si se
-    // manda el id del detalle, puede colisionar con el analysis_id de OTRO
-    // análisis (ej: detalle #4 = Hemograma vs análisis #4 = otra práctica) y el
-    // backend lo resuelve mal, dejando análisis sin marcar como enviados/impresos
-    // — por eso el protocolo no pasaba a "Completado" ni habilitaba facturación.
-    const includedDetailIds = selectedReportAnalysisIds.filter((detailId) =>
-      reportableAnalyses.some((detail) => detail.id === detailId),
-    )
-    const includedAnalysisIds = reportableAnalyses
-      .filter((detail) => includedDetailIds.includes(detail.id))
-      .map((detail) => detail.analysis)
-    const excludedAnalysisIds = reportableAnalyses
-      .filter((detail) => !includedDetailIds.includes(detail.id))
-      .map((detail) => detail.analysis)
+    // Va el id del DETALLE, con su nombre: `analysis_ids` es el del análisis, que
+    // es otro número (ya se confundieron una vez) y es el mismo en los dos
+    // hemocultivos, así que no puede elegir uno solo.
+    const detailIds = reportableAnalyses
+      .map((detail) => detail.id)
+      .filter((detailId) => selectedReportAnalysisIds.includes(detailId))
 
     const body: Record<string, unknown> = {
       signed: reportSigned,
-      analysis_ids: includedAnalysisIds,
-      exclude_analysis_ids: excludedAnalysisIds,
+      detail_ids: detailIds,
     }
     if (reportSigned && reportSignatureId !== "default") {
       body.signature_id = Number(reportSignatureId)
@@ -991,12 +981,12 @@ export function ProtocolCard({
     }
   }
 
-  const handleAgregarAnalisis = async (analysisIds: number[]) => {
-    if (analysisIds.length === 0) return []
+  const handleAgregarAnalisis = async (items: { analysis: number; confirmar_duplicado?: boolean }[]) => {
+    if (items.length === 0) return []
     try {
       const response = await apiRequest(PROTOCOL_ENDPOINTS.DETAILS_ADD(protocol.id), {
         method: "POST",
-        body: { items: analysisIds.map((id) => ({ analysis: id })) },
+        body: { items },
       })
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}))
@@ -1004,26 +994,27 @@ export function ProtocolCard({
       }
       const result = await response.json() as {
         added_detail_ids?: number[]
-        skipped?: { analysis?: number; detail?: string }[]
+        skipped?: { index?: number; detail?: string }[]
       }
       const skipped = result.skipped ?? []
-      const skippedIds = skipped.some((item) => item.analysis == null)
-        ? analysisIds
-        : analysisIds.filter((id) => skipped.some((item) => item.analysis === id))
+      // Por posición y no por análisis: de dos iguales pudo entrar uno solo.
+      const sinAgregar = skipped.some((item) => item.index == null)
+        ? items.map((_, posicion) => posicion)
+        : skipped.map((item) => item.index as number)
       await refreshProtocolDetail()
       onUpdate?.()
       if (skipped.length > 0) {
-        toast.warning(`${result.added_detail_ids?.length ?? analysisIds.length - skipped.length} agregados; ${skipped.length} sin agregar`, {
+        toast.warning(`${result.added_detail_ids?.length ?? items.length - skipped.length} agregados; ${skipped.length} sin agregar`, {
           description: skipped.map((item) => item.detail).filter(Boolean).join(" · "),
           duration: TOAST_DURATION,
         })
       } else {
         toast.success(
-          analysisIds.length === 1 ? "Análisis agregado" : `${analysisIds.length} análisis agregados`,
+          items.length === 1 ? "Análisis agregado" : `${items.length} análisis agregados`,
           { duration: TOAST_DURATION },
         )
       }
-      return skippedIds
+      return sinAgregar
     } catch (error) {
       toast.error(getErrorMessage(error, "No se pudo agregar el análisis"),
         { duration: TOAST_DURATION })
@@ -1844,8 +1835,10 @@ export function ProtocolCard({
         onOpenChange={setAgregarAnalisisAbierto}
         insuranceId={protocolDetail?.insurance?.id ?? protocol.insurance?.id ?? null}
         yaEstan={(protocolDetail?.details ?? []).map((d) => ({
+          detalle: d.id,
           id: d.analysis,
           code: d.code,
+          numero_repeticion: d.numero_repeticion,
         }))}
         onAgregar={handleAgregarAnalisis}
       />

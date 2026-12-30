@@ -16,6 +16,8 @@ export interface ResultValue {
 }
 
 export interface ResultGroup {
+  /** El detalle del protocolo: un análisis repetido son dos grupos. */
+  id: number
   analysis: Result["analysis"]
   determinations: Result[]
 }
@@ -46,14 +48,17 @@ export interface ResultsProtocolHeader {
   status: { id: number; name: string } | null
 }
 
-/** Agrupa los resultados por análisis, preservando el orden de llegada. */
+/** El grupo de un resultado. Un backend viejo no manda el detalle ni admite repetidos. */
+const grupoDe = (r: Result): number => r.analysis.protocol_detail_id ?? r.analysis.id
+
+/** Agrupa los resultados por detalle del protocolo, preservando el orden de llegada. */
 function groupByAnalysis(results: Result[]): ResultGroup[] {
   const groups: Record<number, ResultGroup> = {}
   const order: number[] = []
   for (const r of results) {
-    const aid = r.analysis.id
+    const aid = grupoDe(r)
     if (!groups[aid]) {
-      groups[aid] = { analysis: r.analysis, determinations: [] }
+      groups[aid] = { id: aid, analysis: r.analysis, determinations: [] }
       order.push(aid)
     }
     groups[aid].determinations.push(r)
@@ -736,14 +741,21 @@ export function useProtocolResults(protocolId: number) {
    * que sumar— sí viene de allá, que es donde se configura.
    */
   const estadoSubmodulos = useMemo(() => {
-    const resultadoPorDeterminacion = new Map<number, Result>()
-    const determinacionesExcluidas = new Set<number>()
+    // Por detalle Y determinación: con el análisis repetido, la misma
+    // determinación está dos veces y una suma tomaría el valor de la otra.
+    const claveDe = (detalle: number | undefined, determinacion: number) => `${detalle ?? ""}-${determinacion}`
+    const hayDetalle = results.some((r) => r.analysis.protocol_detail_id != null)
+    const claveEn = (s: SubmoduloEvaluado, determinacion: number) =>
+      claveDe(hayDetalle ? s.protocol_detail : undefined, determinacion)
+    const resultadoPorDeterminacion = new Map<string, Result>()
+    const determinacionesExcluidas = new Set<string>()
     results.forEach((r) => {
+      const clave = claveDe(r.analysis.protocol_detail_id, r.determination.id)
       if (r.excluido) {
-        determinacionesExcluidas.add(r.determination.id)
+        determinacionesExcluidas.add(clave)
         return
       }
-      resultadoPorDeterminacion.set(r.determination.id, r)
+      resultadoPorDeterminacion.set(clave, r)
     })
 
     return submodulos
@@ -762,7 +774,7 @@ export function useProtocolResults(protocolId: number) {
         (s): SubmoduloEvaluado => ({
           ...s,
           determinaciones: (s.determinaciones_definidas ?? s.determinaciones).filter(
-            (id) => !determinacionesExcluidas.has(id),
+            (id) => !determinacionesExcluidas.has(claveEn(s, id)),
           ),
         }),
       )
@@ -773,7 +785,7 @@ export function useProtocolResults(protocolId: number) {
         const faltantes: string[] = []
 
         for (const determinacionId of s.determinaciones) {
-          const resultado = resultadoPorDeterminacion.get(determinacionId)
+          const resultado = resultadoPorDeterminacion.get(claveEn(s, determinacionId))
           const crudo = resultado ? (values[resultado.id]?.value ?? resultado.value) : ""
           const numero = Number.parseFloat(String(crudo).replace(",", "."))
           if (!crudo || Number.isNaN(numero)) {

@@ -94,6 +94,9 @@ export function ResultDeterminationRow({
 }: ResultDeterminationRowProps) {
   const [focused, setFocused] = useState(false)
   const det = result.determination
+  // Para lector de pantalla: con el análisis repetido hay dos campos iguales y
+  // sólo el nombre del análisis, que trae su número, dice cuál es cuál.
+  const nombreCompleto = `${result.analysis.name}, ${det.name}`
   // La unidad CON la notación: el input recibe el número corto (`4,5`), así
   // que si acá dijera solo `/µL` la bioquímica no sabría en qué escala
   // está escribiendo. El informe es el que muestra el número completo.
@@ -265,6 +268,7 @@ export function ResultDeterminationRow({
           <textarea
             ref={registrarValorRef}
             placeholder="Valor"
+            aria-label={`Valor de ${nombreCompleto}`}
             value={value.value}
             onChange={(e) => onChange("value", e.target.value)}
             onKeyDown={onInputKeyDown}
@@ -375,6 +379,7 @@ export function ResultDeterminationRow({
         <Textarea
           ref={registerTextarea}
           placeholder="Notas (opcional)"
+          aria-label={`Notas de ${nombreCompleto}`}
           value={value.notes}
           onChange={(e) => onChange("notes", e.target.value)}
           disabled={cannotSave || excluido}
@@ -405,6 +410,7 @@ export function ResultDeterminationRow({
               size="sm"
               onClick={onSave}
               disabled={saving || cannotSave}
+              aria-label={`Guardar ${nombreCompleto}`}
               className="h-11 bg-[#204983] hover:bg-[#1a3d6f]"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
@@ -433,7 +439,7 @@ export function ResultDeterminationRow({
               aria-label={
                 excluido
                   ? `Volver a incluir ${det.name} en este protocolo`
-                  : `Dejar ${det.name} fuera de este protocolo`
+                  : `Dejar ${nombreCompleto} fuera de este protocolo`
               }
               className={cn(
                 "inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors",

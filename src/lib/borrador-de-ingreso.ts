@@ -40,7 +40,8 @@ export type InstantaneaDeIngreso = {
   medicoId: number | null
   obraSocialId: number | null
   metodoDeEnvioId: number | null
-  analisis: Array<{ id: number; autorizado: boolean }>
+  /** `duplicadoConfirmado`: ya se aceptó el cartel, no se vuelve a preguntar. */
+  analisis: Array<{ id: number; autorizado: boolean; duplicadoConfirmado: boolean }>
   pagoEfectivo: string
   pagoTransferencia: string
   numeroDeAfiliado: string
@@ -78,13 +79,17 @@ function comoIdSano(valor: unknown): number | null {
   return typeof valor === "number" && Number.isFinite(valor) ? valor : null
 }
 
-function comoAnalisisSano(valor: unknown): Array<{ id: number; autorizado: boolean }> {
+function comoAnalisisSano(valor: unknown): InstantaneaDeIngreso["analisis"] {
   if (!Array.isArray(valor)) return []
 
   return valor
-    .filter((item): item is { id: unknown; autorizado?: unknown } => typeof item === "object" && item !== null)
+    .filter((item): item is { id: unknown; autorizado?: unknown; duplicadoConfirmado?: unknown } => typeof item === "object" && item !== null)
     .filter((item) => typeof item.id === "number" && Number.isFinite(item.id))
-    .map((item) => ({ id: item.id as number, autorizado: Boolean(item.autorizado) }))
+    .map((item) => ({
+      id: item.id as number,
+      autorizado: Boolean(item.autorizado),
+      duplicadoConfirmado: item.duplicadoConfirmado === true,
+    }))
 }
 
 function comoTransaccionesSanas(valor: unknown): UnplannedTransactionInput[] {

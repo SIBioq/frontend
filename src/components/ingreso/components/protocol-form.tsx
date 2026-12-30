@@ -264,7 +264,7 @@ interface ProtocolFormProps {
   coseguroAmount: string
   unplannedTransactions: UnplannedTransactionInput[]
   totals: Totals
-  quoteById?: Record<number, QuoteDetail>
+  quotePorFila?: Record<string, QuoteDetail>
   onAnalysisChange: (analyses: SelectedAnalysis[]) => void
   onDoctorSelect: (doctor: Doctor | null) => void
   onInsuranceSelect: (insurance: Insurance | null) => void
@@ -316,7 +316,7 @@ export function ProtocolForm({
   coseguroAmount,
   unplannedTransactions,
   totals,
-  quoteById,
+  quotePorFila,
   onAnalysisChange,
   onDoctorSelect,
   onInsuranceSelect,
@@ -607,6 +607,7 @@ export function ProtocolForm({
             <h3 className="text-base sm:text-lg font-semibold text-[#204983]">Búsqueda de Análisis</h3>
           </div>
           <AnalysisSearch
+            insuranceId={selectedInsurance?.id ?? null}
             selectedAnalyses={selectedAnalyses}
             onAnalysisChange={onAnalysisChange}
             actoQueCorresponde={actoDeIngresoPara(selectedInsurance)}
@@ -620,7 +621,7 @@ export function ProtocolForm({
           selectedInsurance={selectedInsurance}
           isPrivateInsurance={isPrivateInsurance}
           forcePrivateAnalyses={shouldShowPreauth && preauthStatus === "no_trajo"}
-          quoteById={quoteById}
+          quotePorFila={quotePorFila}
         />
 
         {kitsun}

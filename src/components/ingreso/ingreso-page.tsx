@@ -24,6 +24,7 @@ import {
 } from "@/lib/codigos-analisis"
 import { traerActo } from "./traer-acto"
 import { useEndpointProgress } from "@/hooks/use-endpoint-progress"
+import { cotizacionPorFila, nuevaClaveDeFila } from "@/lib/analisis-repetidos"
 import { menosMovimiento } from "@/lib/menos-movimiento"
 import { cn } from "@/lib/utils"
 import { useProtocolQuote } from "@/hooks/use-protocol-quote"
@@ -49,7 +50,6 @@ import type {
   PreauthStatus,
   PagoInput,
   UnplannedTransactionInput,
-  QuoteDetail,
 } from "../../types"
 
 /**
@@ -209,7 +209,11 @@ export default function IngresoPage() {
       medicoId: selectedDoctor?.id ?? null,
       obraSocialId: selectedInsurance?.id ?? null,
       metodoDeEnvioId: selectedSendMethod?.id ?? null,
-      analisis: selectedAnalyses.map((a) => ({ id: a.id, autorizado: a.is_authorized })),
+      analisis: selectedAnalyses.map((a) => ({
+        id: a.id,
+        autorizado: a.is_authorized,
+        duplicadoConfirmado: a.confirmar_duplicado === true,
+      })),
       pagoEfectivo,
       pagoTransferencia,
       numeroDeAfiliado: affiliateNumber,
@@ -608,7 +612,7 @@ export default function IngresoPage() {
         setSelectedAnalyses((previos) =>
           previos.some((a) => esActoDeIngreso(a.code))
             ? previos
-            : [{ ...acto, is_authorized: false }, ...previos],
+            : [{ ...acto, clave: nuevaClaveDeFila(), is_authorized: false }, ...previos],
         )
       })
       .catch(() => {
@@ -650,7 +654,14 @@ export default function IngresoPage() {
     setSelectedAnalyses((previos) =>
       hayQueCambiar(previos)
         ? previos.map((a) =>
-            mismoCodigo(a.code, sobra) ? { ...acto, is_authorized: a.is_authorized } : a,
+            mismoCodigo(a.code, sobra)
+              ? {
+                  ...acto,
+                  clave: a.clave,
+                  is_authorized: a.is_authorized,
+                  confirmar_duplicado: a.confirmar_duplicado,
+                }
+              : a,
           )
         : previos,
     )
@@ -824,11 +835,17 @@ export default function IngresoPage() {
           .map((analisis) => [analisis.id, analisis]),
       )
       const analisisRestaurados: SelectedAnalysis[] = pendiente.analisis
-        .map((item) => {
+        .flatMap((item) => {
           const analisis = analisisPorId.get(item.id)
-          return analisis ? { ...analisis, is_authorized: item.autorizado } : null
+          return analisis
+            ? [{
+                ...analisis,
+                clave: nuevaClaveDeFila(),
+                is_authorized: item.autorizado,
+                confirmar_duplicado: item.duplicadoConfirmado,
+              }]
+            : []
         })
-        .filter((analisis): analisis is SelectedAnalysis => analisis != null)
 
       // Igual que en `handleRollbackAndEdit`: hay que anotar para qué
       // paciente ya se resolvió el ABI ANTES de `setCurrentPatient`, así el
@@ -948,13 +965,10 @@ export default function IngresoPage() {
     quoteDetails,
     shouldShowPreauth ? preauthStatus || undefined : undefined,
   )
-  const quoteById = useMemo(() => {
-    const map: Record<number, QuoteDetail> = {}
-    quote?.details.forEach((d) => {
-      map[d.analysis_id] = d
-    })
-    return map
-  }, [quote])
+  const quotePorFila = useMemo(
+    () => cotizacionPorFila(selectedAnalyses, quote?.details),
+    [selectedAnalyses, quote],
+  )
 
   // AUTORIZAR EN KITSUN ANTES DE CREAR
   // ==================================
@@ -1106,6 +1120,7 @@ export default function IngresoPage() {
         details: selectedAnalyses.map((analysis) => ({
           analysis: analysis.id,
           is_authorized: treatAsPrivate || preauthStatus === "no_trajo" ? false : analysis.is_authorized,
+          ...(analysis.confirmar_duplicado ? { confirmar_duplicado: true } : {}),
         })),
       }
 
@@ -1352,7 +1367,7 @@ export default function IngresoPage() {
               coseguroAmount={coseguroAmount}
               unplannedTransactions={unplannedTransactions}
               totals={calculateTotals()}
-              quoteById={quoteById}
+              quotePorFila={quotePorFila}
               onAnalysisChange={setSelectedAnalyses}
               onDoctorSelect={setSelectedDoctor}
               onInsuranceSelect={handleInsuranceSelect}

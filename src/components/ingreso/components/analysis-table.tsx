@@ -8,7 +8,9 @@ import { Switch } from "../../ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../ui/table"
 import { toast } from "sonner"
 import type { SelectedAnalysis, Insurance, QuoteDetail } from "../../../types"
+import { EtiquetaDuplicado } from "@/components/common/etiqueta-duplicado"
 import { ListaOrdenable } from "@/components/common/lista-ordenable"
+import { nombreConRepeticion, numerosPorFila } from "@/lib/analisis-repetidos"
 
 interface AnalysisTableProps {
   selectedAnalyses: SelectedAnalysis[]
@@ -16,8 +18,8 @@ interface AnalysisTableProps {
   selectedInsurance: Insurance | null
   isPrivateInsurance?: boolean
   forcePrivateAnalyses?: boolean
-  /** Cotización del backend por análisis (nomenclador correcto). */
-  quoteById?: Record<number, QuoteDetail>
+  /** Cotización del backend, por la `clave` de la fila. */
+  quotePorFila?: Record<string, QuoteDetail>
 }
 
 export function AnalysisTable({
@@ -26,20 +28,24 @@ export function AnalysisTable({
   selectedInsurance,
   isPrivateInsurance = false,
   forcePrivateAnalyses = false,
-  quoteById,
+  quotePorFila,
 }: AnalysisTableProps) {
-  const handleRemoveAnalysis = (analysisId: number) => {
-    const analysis = selectedAnalyses.find((a) => a.id === analysisId)
-    onAnalysisChange(selectedAnalyses.filter((a) => a.id !== analysisId))
-    if (analysis) {
-      toast.success(`Análisis "${analysis.name}" removido`)
-    }
+  // «Hemocultivo (2)»: el número sale del orden de la lista, igual que lo va a
+  // numerar el servidor al crear el protocolo.
+  const numeros = numerosPorFila(selectedAnalyses)
+  const esDuplicado = (analysis: SelectedAnalysis) => (numeros.get(analysis.clave) ?? 1) > 1
+  const nombreDe = (analysis: SelectedAnalysis) =>
+    nombreConRepeticion(analysis.name, numeros.get(analysis.clave) ?? 1)
+
+  const handleRemoveAnalysis = (analysis: SelectedAnalysis) => {
+    onAnalysisChange(selectedAnalyses.filter((a) => a.clave !== analysis.clave))
+    toast.success(`Análisis "${nombreDe(analysis)}" removido`)
   }
 
-  const handleToggleAuthorization = (analysisId: number) => {
+  const handleToggleAuthorization = ({ clave }: SelectedAnalysis) => {
     onAnalysisChange(
       selectedAnalyses.map((analysis) =>
-        analysis.id === analysisId ? { ...analysis, is_authorized: !analysis.is_authorized } : analysis,
+        analysis.clave === clave ? { ...analysis, is_authorized: !analysis.is_authorized } : analysis,
       ),
     )
   }
@@ -52,14 +58,14 @@ export function AnalysisTable({
   // El descuento es por análisis, no por protocolo: quien lo mira tiene que
   // poder ver cuál de las prácticas sale menos, y por qué.
   const descuentoDe = (analysis: SelectedAnalysis): number =>
-    Number.parseFloat(quoteById?.[analysis.id]?.descuento || "0") || 0
+    Number.parseFloat(quotePorFila?.[analysis.clave]?.descuento || "0") || 0
 
   // ¿Este análisis se cobra a precio fijo en vez de por UB?
   //
   // Solo del lado del paciente: uno cubierto por la obra social se le presenta
   // por nomenclador, y ahí la UB sigue siendo la que corresponde mostrar.
   const aPrecioFijo = (analysis: SelectedAnalysis): boolean =>
-    isParticular(analysis) && Boolean(quoteById?.[analysis.id]?.precio_fijo)
+    isParticular(analysis) && Boolean(quotePorFila?.[analysis.clave]?.precio_fijo)
 
   // Cantidad de UB a mostrar: la del nomenclador correcto (cotización) según si
   // es particular (private_ub) o lo cubre la OOSS (insurance_ub).
@@ -69,14 +75,14 @@ export function AnalysisTable({
   // participado del precio.
   const ubFor = (analysis: SelectedAnalysis): string => {
     if (aPrecioFijo(analysis)) return "—"
-    const q = quoteById?.[analysis.id]
+    const q = quotePorFila?.[analysis.clave]
     if (q) return (isParticular(analysis) ? q.private_ub : q.insurance_ub ?? q.private_ub) ?? "—"
     return analysis.bio_unit
   }
 
   const calculatePrice = (analysis: SelectedAnalysis): number => {
     // Preferimos la cotización del backend (nomenclador correcto del particular).
-    const q = quoteById?.[analysis.id]
+    const q = quotePorFila?.[analysis.clave]
     if (q) return Number.parseFloat(q.patient_amount) || 0
     // Fallback local mientras carga la cotización.
     if (!selectedInsurance) return 0
@@ -129,7 +135,7 @@ export function AnalysisTable({
               <div className="md:hidden space-y-3">
                 <ListaOrdenable
                   items={selectedAnalyses}
-                  getId={(a) => a.id}
+                  getId={(a) => a.clave}
                   onReorder={onAnalysisChange}
                 >
                   {(analysis, manija) => (
@@ -140,9 +146,10 @@ export function AnalysisTable({
                       <div className="shrink-0 pt-0.5">{manija}</div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium leading-tight break-words">
-                          {analysis.name}
+                          {nombreDe(analysis)}
                         </p>
                         <div className="flex flex-wrap items-center gap-2 mt-1">
+                          {esDuplicado(analysis) && <EtiquetaDuplicado />}
                           <Badge variant="outline" className="font-mono text-xs">
                             {analysis.code || "N/A"}
                           </Badge>
@@ -179,7 +186,8 @@ export function AnalysisTable({
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleRemoveAnalysis(analysis.id)}
+                        onClick={() => handleRemoveAnalysis(analysis)}
+                        aria-label={`Quitar ${nombreDe(analysis)}`}
                         className="text-red-600 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0 flex-shrink-0"
                       >
                         <X className="h-4 w-4" />
@@ -207,8 +215,9 @@ export function AnalysisTable({
                           <Switch
                             checked={!forcePrivateAnalyses && analysis.is_authorized}
                             disabled={forcePrivateAnalyses}
+                            aria-label={`Cobertura de obra social de ${nombreDe(analysis)}`}
                             onCheckedChange={() =>
-                              handleToggleAuthorization(analysis.id)
+                              handleToggleAuthorization(analysis)
                             }
                             className="data-[state=checked]:bg-green-500 scale-75"
                           />
@@ -242,7 +251,7 @@ export function AnalysisTable({
                   <TableBody>
                     <ListaOrdenable
                       items={selectedAnalyses}
-                      getId={(a) => a.id}
+                      getId={(a) => a.clave}
                       onReorder={onAnalysisChange}
                       as="tr"
                     >
@@ -251,9 +260,10 @@ export function AnalysisTable({
                         <TableCell className="w-8 p-2 align-top">{manija}</TableCell>
                         <TableCell className="font-medium text-xs lg:text-sm p-2 align-top">
                           <div className="leading-tight break-words whitespace-normal">
-                            {analysis.name}
+                            {nombreDe(analysis)}
                           </div>
                           <div className="mt-1 flex flex-wrap gap-1">
+                            {esDuplicado(analysis) && <EtiquetaDuplicado />}
                             {analysis.is_obsolete && (
                               <Badge variant="outline" className="bg-amber-50 text-amber-700 text-[10px]">
                                 En desuso
@@ -292,7 +302,8 @@ export function AnalysisTable({
                             <Switch
                               checked={!forcePrivateAnalyses && analysis.is_authorized}
                               disabled={forcePrivateAnalyses}
-                              onCheckedChange={() => handleToggleAuthorization(analysis.id)}
+                              aria-label={`Cobertura de obra social de ${nombreDe(analysis)}`}
+                              onCheckedChange={() => handleToggleAuthorization(analysis)}
                               className="data-[state=checked]:bg-green-500 scale-90"
                             />
                           </TableCell>
@@ -323,7 +334,8 @@ export function AnalysisTable({
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => handleRemoveAnalysis(analysis.id)}
+                            onClick={() => handleRemoveAnalysis(analysis)}
+                            aria-label={`Quitar ${nombreDe(analysis)}`}
                             className="text-red-600 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
                           >
                             <X className="h-3.5 w-3.5" />
