@@ -605,7 +605,7 @@ export default function PacientesAtendidos({ datos, posicion }: { datos: Inicio;
   }>
 
   return (
-    <Bloque tema="pacientes" posicion={posicion} className="gap-[18px]">
+    <Bloque posicion={posicion} className="gap-[18px]">
       <div className="flex flex-wrap items-center gap-2">
         <TituloDeBloque tema="pacientes" icono={Users}>
           Pacientes atendidos

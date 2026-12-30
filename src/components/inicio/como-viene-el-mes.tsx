@@ -27,7 +27,7 @@ export function Tiempos({ datos, posicion }: { datos: Inicio; posicion: number }
     },
   ]
   return (
-    <Bloque tema="tiempos" posicion={posicion} className="gap-2.5">
+    <Bloque posicion={posicion} className="gap-2.5">
       <TituloDeBloque tema="tiempos" icono={Clock3}>
         Tiempos
       </TituloDeBloque>
@@ -134,7 +134,7 @@ export function ObrasSociales({ datos, posicion }: { datos: Inicio; posicion: nu
   const queTramo = tramo(iso(primero), datos.referencia)
 
   return (
-    <Bloque tema="obras" posicion={posicion} className="gap-2.5">
+    <Bloque posicion={posicion} className="gap-2.5">
       <TituloDeBloque tema="obras" icono={Building2}>
         Obras sociales del mes
       </TituloDeBloque>
@@ -223,7 +223,7 @@ export function ObrasSociales({ datos, posicion }: { datos: Inicio; posicion: nu
 export function TopUrgentes({ datos, posicion }: { datos: Inicio; posicion: number }) {
   const top = datos.top_urgentes.slice(0, 3)
   return (
-    <Bloque tema="urgente" posicion={posicion} className="gap-2.5">
+    <Bloque posicion={posicion} className="gap-2.5">
       <TituloDeBloque tema="urgente" icono={AlertTriangle}>
         Top 3 análisis urgentes
       </TituloDeBloque>
@@ -262,7 +262,7 @@ export function PacientesPorLugar({ datos, posicion }: { datos: Inicio; posicion
   const restantes = lugares.length - LUGARES_A_LA_VISTA
 
   return (
-    <Bloque tema="pacientes" posicion={posicion} className="gap-2.5">
+    <Bloque posicion={posicion} className="gap-2.5">
       <TituloDeBloque tema="pacientes" icono={MapPin}>
         Pacientes por lugar
       </TituloDeBloque>

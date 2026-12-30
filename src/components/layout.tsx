@@ -7,6 +7,7 @@ import { CambioDeContrasenaObligatorio } from "./cambio-de-contrasena-obligatori
 import useAuth from "@/contexts/auth-context"
 import { ENTRADA_DE_PANTALLA } from "@/lib/entrada"
 import { useCierreDeSesion } from "@/hooks/use-cierre-de-sesion"
+import { AvisoDeTemporada } from "@/components/temporada"
 
 interface LayoutProps {
   children?: React.ReactNode
@@ -39,6 +40,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       {/* Content */}
       <div className="relative z-10">
         <Navbar />
+        <AvisoDeTemporada />
         {/* EL GUTTER DE LAS PÁGINAS VIVE ACÁ Y EN NINGÚN OTRO LADO.
             `lg:px-8` son los 32px a los que arranca la barra blanca de la
             navbar: 16px del `lg:px-4` de su wrapper más 16px de su `mx-4`.

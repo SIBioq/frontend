@@ -17,16 +17,20 @@ import { ProtocolSuccess } from "./components/protocol-success"
 import { AvisoDeBorrador } from "./components/aviso-de-borrador"
 import { useApi } from "../../hooks/use-api"
 import { CATALOG_ENDPOINTS, MEDICAL_ENDPOINTS, PROTOCOL_ENDPOINTS, PATIENT_ENDPOINTS } from "@/config/api"
-import { formatApiError, getErrorMessage } from "@/lib/api-error"
+import { formatApiError, getErrorMessage, readApiError } from "@/lib/api-error"
 import type { TrajoOrdenStatus } from "@/lib/protocol-order"
 import {
-  ACTO_BIOQUIMICO_INTERNACION, esActoDeIngreso, mismoCodigo,
+  ACTO_BIOQUIMICO, ACTO_BIOQUIMICO_INTERNACION, actoDeIngresoPara, esActoDeIngreso, mismoCodigo,
 } from "@/lib/codigos-analisis"
+import { traerActo } from "./traer-acto"
 import { useEndpointProgress } from "@/hooks/use-endpoint-progress"
+import { cotizacionPorFila, nuevaClaveDeFila } from "@/lib/analisis-repetidos"
 import { menosMovimiento } from "@/lib/menos-movimiento"
 import { cn } from "@/lib/utils"
 import { useProtocolQuote } from "@/hooks/use-protocol-quote"
 import { useLoDeLaUltimaVez } from "@/hooks/use-lo-de-la-ultima-vez"
+import { autorizadosSegunKitsun, type PedidoKitsun, type ResultadoKitsun } from "@/lib/puente-kitsun"
+import { KitsunDelIngreso, type AutorizacionDelIngreso } from "./components/kitsun-del-ingreso"
 import { useBorradorDeIngreso } from "@/hooks/use-borrador-de-ingreso"
 import type { InstantaneaDeIngreso, PacienteNuevoDelBorrador } from "@/lib/borrador-de-ingreso"
 import { useAuth } from "@/contexts/auth-context"
@@ -46,7 +50,6 @@ import type {
   PreauthStatus,
   PagoInput,
   UnplannedTransactionInput,
-  QuoteDetail,
 } from "../../types"
 
 /**
@@ -90,6 +93,7 @@ type FormSnapshot = {
   extraAmounts: { material_descartable_amount: string; derivacion_amount: string }
   coseguroAmount: string
   unplannedTransactions: UnplannedTransactionInput[]
+  autorizacionKitsun: AutorizacionDelIngreso | null
 }
 
 export default function IngresoPage() {
@@ -138,6 +142,10 @@ export default function IngresoPage() {
   })
   const [coseguroAmount, setCoseguroAmount] = useState("")
   const [unplannedTransactions, setUnplannedTransactions] = useState<UnplannedTransactionInput[]>([])
+  // Lo que autorizó Kitsun antes de crear el protocolo. Ya tildó la tabla; se
+  // manda con el alta para que quede el número de autorización.
+  const [autorizacionKitsun, setAutorizacionKitsun] = useState<AutorizacionDelIngreso | null>(null)
+  const [esperandoKitsun, setEsperandoKitsun] = useState(false)
   const [doctors, setDoctors] = useState<Doctor[]>([])
   const [insurances, setInsurances] = useState<Insurance[]>([])
   const [sendMethods, setSendMethods] = useState<SendMethod[]>([])
@@ -201,7 +209,11 @@ export default function IngresoPage() {
       medicoId: selectedDoctor?.id ?? null,
       obraSocialId: selectedInsurance?.id ?? null,
       metodoDeEnvioId: selectedSendMethod?.id ?? null,
-      analisis: selectedAnalyses.map((a) => ({ id: a.id, autorizado: a.is_authorized })),
+      analisis: selectedAnalyses.map((a) => ({
+        id: a.id,
+        autorizado: a.is_authorized,
+        duplicadoConfirmado: a.confirmar_duplicado === true,
+      })),
       pagoEfectivo,
       pagoTransferencia,
       numeroDeAfiliado: affiliateNumber,
@@ -559,10 +571,11 @@ export default function IngresoPage() {
   /**
    * El ABI del paciente anónimo.
    *
-   * Ningún acto bioquímico se agrega solo al elegir análisis: lo pone quien
-   * atiende. La excepción es el anónimo, que casi siempre es un internado —el
-   * botón que lo crea dice "ej: internado"—, así que el acto de internación
-   * (661001) se carga al elegirlo y queda primero en la lista.
+   * El acto bioquímico se agrega solo con la primera práctica, y es el común
+   * salvo que la obra social sea de internación. La excepción es el anónimo,
+   * que casi siempre es un internado —el botón que lo crea dice "ej:
+   * internado"—, así que el acto de internación (661001) se carga apenas se
+   * lo elige, aunque no tenga obra social, y queda primero en la lista.
    *
    * `abiCargadoPara` dice para qué paciente ya se hizo, y hace dos cosas:
    * sacarlo de la tabla es definitivo —si este caso no lleva ABI, no vuelve a
@@ -599,7 +612,7 @@ export default function IngresoPage() {
         setSelectedAnalyses((previos) =>
           previos.some((a) => esActoDeIngreso(a.code))
             ? previos
-            : [{ ...acto, is_authorized: false }, ...previos],
+            : [{ ...acto, clave: nuevaClaveDeFila(), is_authorized: false }, ...previos],
         )
       })
       .catch(() => {
@@ -610,7 +623,55 @@ export default function IngresoPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPatient?.id, currentPatient?.is_anonymous])
 
+  /**
+   * El acto acompaña a la obra social.
+   *
+   * La primera práctica trae el acto que corresponde a la obra social de ese
+   * momento. Si recién después se elige la de internación —o se corrige al
+   * revés—, el acto que quedó es el de la otra, y sin esto el protocolo salía
+   * con el que no era.
+   *
+   * Se cambia sólo al pasar de un tipo de obra social al otro: pasar a una
+   * común cambia el ABI únicamente si venía de una de internación, así el del
+   * anónimo —que se pone sin obra social— se queda. Sacar la obra social no
+   * toca nada. Y si ya está el que corresponde, o no hay ninguno, tampoco.
+   */
+  const cambiarElActoSiCorresponde = async (antes: Insurance | null, ahora: Insurance | null) => {
+    if (!ahora || Boolean(antes?.es_internacion) === Boolean(ahora.es_internacion)) return
+
+    const corresponde = actoDeIngresoPara(ahora)
+    const sobra = corresponde === ACTO_BIOQUIMICO ? ACTO_BIOQUIMICO_INTERNACION : ACTO_BIOQUIMICO
+    const hayQueCambiar = (lista: SelectedAnalysis[]) =>
+      lista.some((a) => mismoCodigo(a.code, sobra)) &&
+      !lista.some((a) => mismoCodigo(a.code, corresponde))
+    if (!hayQueCambiar(selectedAnalyses)) return
+
+    const acto = await traerActo(apiRequest, corresponde)
+    if (!acto) return
+
+    // Se vuelve a mirar sobre la lista de ese momento: mientras el catálogo
+    // contestaba, quien atiende pudo haber sacado o cambiado el acto.
+    setSelectedAnalyses((previos) =>
+      hayQueCambiar(previos)
+        ? previos.map((a) =>
+            mismoCodigo(a.code, sobra)
+              ? {
+                  ...acto,
+                  clave: a.clave,
+                  is_authorized: a.is_authorized,
+                  confirmar_duplicado: a.confirmar_duplicado,
+                }
+              : a,
+          )
+        : previos,
+    )
+    toast.info(`Acto cambiado a ${acto.name} (${acto.code})`, {
+      description: "Es el que corresponde a la obra social elegida.",
+    })
+  }
+
   const handleInsuranceSelect = (insurance: Insurance | null) => {
+    void cambiarElActoSiCorresponde(selectedInsurance, insurance)
     setSelectedInsurance(insurance)
     // Se propone el que ya usó en esta obra social, si hay. Es una sugerencia:
     // el campo queda editable, porque el que vale es el del carnet que la
@@ -627,6 +688,7 @@ export default function IngresoPage() {
       derivacion_amount: pricingConfig?.derivacion_amount || "0.00",
     })
     setCoseguroAmount("")
+    setAutorizacionKitsun(null)
   }
 
   const handleReset = () => {
@@ -654,6 +716,7 @@ export default function IngresoPage() {
     })
     setCoseguroAmount("")
     setUnplannedTransactions([])
+    setAutorizacionKitsun(null)
     borrador.borrar()
   }
 
@@ -699,6 +762,9 @@ export default function IngresoPage() {
       setExtraAmounts(s.extraAmounts)
       setCoseguroAmount(s.coseguroAmount)
       setUnplannedTransactions(s.unplannedTransactions)
+      // El deshacer se llevó la preautorización del protocolo; la autorización
+      // sigue emitida en Kitsun y vuelve a viajar cuando se cree de nuevo.
+      setAutorizacionKitsun(s.autorizacionKitsun)
 
       setSuccessData(null)
       toast.success("Protocolo deshecho", {
@@ -769,11 +835,17 @@ export default function IngresoPage() {
           .map((analisis) => [analisis.id, analisis]),
       )
       const analisisRestaurados: SelectedAnalysis[] = pendiente.analisis
-        .map((item) => {
+        .flatMap((item) => {
           const analisis = analisisPorId.get(item.id)
-          return analisis ? { ...analisis, is_authorized: item.autorizado } : null
+          return analisis
+            ? [{
+                ...analisis,
+                clave: nuevaClaveDeFila(),
+                is_authorized: item.autorizado,
+                confirmar_duplicado: item.duplicadoConfirmado,
+              }]
+            : []
         })
-        .filter((analisis): analisis is SelectedAnalysis => analisis != null)
 
       // Igual que en `handleRollbackAndEdit`: hay que anotar para qué
       // paciente ya se resolvió el ABI ANTES de `setCurrentPatient`, así el
@@ -893,16 +965,64 @@ export default function IngresoPage() {
     quoteDetails,
     shouldShowPreauth ? preauthStatus || undefined : undefined,
   )
-  const quoteById = useMemo(() => {
-    const map: Record<number, QuoteDetail> = {}
-    quote?.details.forEach((d) => {
-      map[d.analysis_id] = d
+  const quotePorFila = useMemo(
+    () => cotizacionPorFila(selectedAnalyses, quote?.details),
+    [selectedAnalyses, quote],
+  )
+
+  // AUTORIZAR EN KITSUN ANTES DE CREAR
+  // ==================================
+  // El pedido sale de lo que hay en el formulario. Lo que vuelve tilda la
+  // tabla (lo que Kitsun autorizó queda cubierto, lo que rechazó, particular),
+  // pone la preautorización completa y propone el coseguro. La secretaria lo
+  // revisa y crea el protocolo como siempre.
+  const armarPedidoDeKitsun = async (): Promise<PedidoKitsun> => {
+    if (!selectedInsurance) throw new Error("Elegí la obra social.")
+    if (!affiliateNumber.trim()) throw new Error("Falta el número de afiliado.")
+    if (selectedAnalyses.length === 0) throw new Error("Cargá los análisis antes de autorizar.")
+    const respuesta = await apiRequest(PROTOCOL_ENDPOINTS.KITSUN_PEDIDO_DE_INGRESO, {
+      method: "POST",
+      body: {
+        insurance: selectedInsurance.id,
+        doctor: selectedDoctor?.id ?? null,
+        affiliate_number: affiliateNumber.trim(),
+        analyses: selectedAnalyses.map((a) => a.id),
+      },
     })
-    return map
-  }, [quote])
+    if (!respuesta.ok) {
+      throw new Error(await readApiError(respuesta, "No se pudo preparar el pedido para Kitsun"))
+    }
+    return (await respuesta.json()) as PedidoKitsun
+  }
+
+  const alVolverDeKitsun = async (resultado: ResultadoKitsun, pedido: PedidoKitsun) => {
+    const decision = autorizadosSegunKitsun(pedido, resultado)
+    setSelectedAnalyses((previos) =>
+      previos.map((a) => (decision.has(a.id) ? { ...a, is_authorized: decision.get(a.id) === true } : a)),
+    )
+    if (shouldShowPreauth) setPreauthStatus("completa")
+    const coseguro = Number.parseFloat(resultado.coseguro ?? "")
+    if (shouldChargeCoseguro && coseguro > 0) setCoseguroAmount(coseguro.toFixed(2))
+    setAutorizacionKitsun({ pedido, resultado })
+
+    const autorizados = [...decision.values()].filter(Boolean).length
+    const particulares = decision.size - autorizados
+    toast.success(
+      particulares
+        ? `Kitsun autorizó ${autorizados} y ${particulares} quedan particulares.`
+        : `Kitsun autorizó ${autorizados === 1 ? "el análisis" : `los ${autorizados} análisis`}.`,
+      { description: "Revisá la tabla y creá el protocolo." },
+    )
+  }
 
   const handleCreateProtocol = async (decision?: "redondear" | "justo") => {
     if (creandoProtocolo.current) return
+    if (esperandoKitsun) {
+      toast.error("Esperá a que termine la autorización en Kitsun", {
+        description: "O tocá «Dejar» para crear el protocolo sin ella.",
+      })
+      return
+    }
     const missing: string[] = []
     if (!currentPatient) missing.push("paciente")
     if (!selectedDoctor) missing.push("médico")
@@ -1000,6 +1120,7 @@ export default function IngresoPage() {
         details: selectedAnalyses.map((analysis) => ({
           analysis: analysis.id,
           is_authorized: treatAsPrivate || preauthStatus === "no_trajo" ? false : analysis.is_authorized,
+          ...(analysis.confirmar_duplicado ? { confirmar_duplicado: true } : {}),
         })),
       }
 
@@ -1034,6 +1155,10 @@ export default function IngresoPage() {
 
       if (pagosInput.length > 0) {
         protocolData.pagos_input = pagosInput
+      }
+
+      if (autorizacionKitsun && selectedInsurance?.kitsun_integracion) {
+        protocolData.autorizacion_kitsun = autorizacionKitsun.resultado
       }
 
       const cleanedUnplanned = unplannedTransactions
@@ -1118,6 +1243,7 @@ export default function IngresoPage() {
           extraAmounts,
           coseguroAmount,
           unplannedTransactions,
+          autorizacionKitsun,
         },
       })
       toast.success("Protocolo creado exitosamente")
@@ -1241,7 +1367,7 @@ export default function IngresoPage() {
               coseguroAmount={coseguroAmount}
               unplannedTransactions={unplannedTransactions}
               totals={calculateTotals()}
-              quoteById={quoteById}
+              quotePorFila={quotePorFila}
               onAnalysisChange={setSelectedAnalyses}
               onDoctorSelect={setSelectedDoctor}
               onInsuranceSelect={handleInsuranceSelect}
@@ -1268,6 +1394,24 @@ export default function IngresoPage() {
               onExtraAmountsChange={setExtraAmounts}
               onCoseguroChange={setCoseguroAmount}
               onUnplannedTransactionsChange={setUnplannedTransactions}
+              kitsun={
+                selectedInsurance?.kitsun_integracion && !treatAsPrivate ? (
+                  <KitsunDelIngreso
+                    autorizacion={autorizacionKitsun}
+                    falta={
+                      !affiliateNumber.trim()
+                        ? "el número de afiliado"
+                        : selectedAnalyses.length === 0
+                          ? "los análisis"
+                          : null
+                    }
+                    armarPedido={armarPedidoDeKitsun}
+                    alVolver={alVolverDeKitsun}
+                    onOcupado={setEsperandoKitsun}
+                    onQuitar={() => setAutorizacionKitsun(null)}
+                  />
+                ) : null
+              }
             />
           </div>
 

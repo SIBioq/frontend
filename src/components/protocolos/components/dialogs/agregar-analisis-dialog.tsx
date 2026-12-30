@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { Loader2, Minus, Plus } from "lucide-react"
 
 import { AnalysisSearch } from "@/components/ingreso/components/analysis-search"
+import { EtiquetaDuplicado } from "@/components/common/etiqueta-duplicado"
 import { usePreciosFijos } from "@/hooks/use-precios-fijos"
 import { useProtocolQuote } from "@/hooks/use-protocol-quote"
 import { Button } from "@/components/ui/button"
@@ -15,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { cotizacionPorFila, nombreConRepeticion, numerosPorFila } from "@/lib/analisis-repetidos"
 import type { SelectedAnalysis } from "@/types"
 
 /**
@@ -23,13 +25,13 @@ import type { SelectedAnalysis } from "@/types"
  * USA EL MISMO BUSCADOR QUE EL INGRESO
  * ====================================
  * No es sólo por no repetir código: el buscador ya sabe filtrar obsoletos,
- * mostrar los módulos y no ofrecer dos veces lo mismo. Un segundo buscador
+ * mostrar los módulos y preguntar antes de repetir uno. Un segundo buscador
  * distinto acá terminaría con otras reglas, y agregar un análisis desde el
  * detalle no debería comportarse distinto que cargarlo al principio.
  *
  * QUÉ SE MANDA
  * ============
- * Solo los ids. Las UB, los precios y la autorización los resuelve el backend
+ * Solo los ids, y si se confirmó la repetición. Las UB, los precios y la autorización los resuelve el backend
  * con el nomenclador de la obra social del protocolo — que es el mismo cálculo
  * de siempre, y no algo que la pantalla pueda adivinar.
  *
@@ -37,8 +39,8 @@ import type { SelectedAnalysis } from "@/types"
  * ===========================================
  * En el ingreso se pone solo con la primera práctica, pero se puede quitar —y
  * el protocolo que se quedó sin acto hay que poder arreglarlo desde acá.
- * Cobrarlo dos veces no es un riesgo: el buscador no ofrece los análisis que el
- * protocolo ya tiene, y el backend rebota el duplicado igual.
+ * Cobrarlo dos veces sin querer no es un riesgo: el buscador avisa y pregunta
+ * con los que el protocolo ya tiene, y el backend rebota el que no se confirmó.
  *
  * Acá el acto NO se agrega solo: eso pasa cuando el protocolo arranca vacío, y
  * uno que ya existe nunca lo está.
@@ -49,15 +51,16 @@ type Props = {
   onOpenChange: (open: boolean) => void
   insuranceId: number | null
   /**
-   * Los que el protocolo ya tiene: id del ANÁLISIS y su código.
+   * Los que el protocolo ya tiene.
    *
-   * El id del análisis y no el del detalle — son cosas distintas y el buscador
-   * deduplica por análisis. El código lo usa el buscador para dejar los actos
-   * bioquímicos arriba de la lista.
+   * `id` es el del análisis y es el que mira el buscador para avisar que ya
+   * está; `detalle` es la fila del protocolo, porque un análisis repetido está
+   * dos veces. El código lo usa el buscador para dejar los actos bioquímicos
+   * arriba de la lista.
    */
-  yaEstan: { id: number; code: string }[]
-  /** Devuelve los ids que el servidor no pudo agregar para conservarlos en la revisión. */
-  onAgregar: (analysisIds: number[]) => Promise<number[]>
+  yaEstan: { detalle: number; id: number; code: string; numero_repeticion?: number }[]
+  /** Devuelve las POSICIONES que el servidor no pudo agregar, para conservarlas en la revisión. */
+  onAgregar: (items: { analysis: number; confirmar_duplicado?: boolean }[]) => Promise<number[]>
 }
 
 const formatNumber = (value: string | null | undefined) =>
@@ -82,7 +85,7 @@ export function AgregarAnalisisDialog({ open, onOpenChange, insuranceId, yaEstan
     [elegidos, open],
   )
   const { quote, loading: cotizando, error: errorDeCotizacion } = useProtocolQuote(insuranceId, quoteInput)
-  const cotizacionPorId = new Map(quote?.details.map((item) => [item.analysis_id, item]))
+  const cotizacion = cotizacionPorFila(elegidos, quote?.details)
 
   const cerrar = (abierto: boolean) => {
     if (!abierto) setElegidos([])
@@ -93,12 +96,17 @@ export function AgregarAnalisisDialog({ open, onOpenChange, insuranceId, yaEstan
     if (elegidos.length === 0) return
     setGuardando(true)
     try {
-      const noAgregados = await onAgregar(elegidos.map((a) => a.id))
+      const noAgregados = await onAgregar(
+        elegidos.map((a) => ({
+          analysis: a.id,
+          ...(a.confirmar_duplicado ? { confirmar_duplicado: true } : {}),
+        })),
+      )
       if (noAgregados.length === 0) {
         setElegidos([])
         onOpenChange(false)
       } else {
-        setElegidos((actuales) => actuales.filter((a) => noAgregados.includes(a.id)))
+        setElegidos((actuales) => actuales.filter((_, posicion) => noAgregados.includes(posicion)))
       }
     } catch {
       // El contenedor informa el error; el diálogo conserva la selección.
@@ -107,15 +115,20 @@ export function AgregarAnalisisDialog({ open, onOpenChange, insuranceId, yaEstan
     }
   }
 
-  // El buscador recibe los ya elegidos MÁS los que el protocolo ya tiene, así
-  // no ofrece un análisis que va a rebotar del backend por duplicado.
-  const idsQueYaEstan = yaEstan.map((a) => a.id)
-  const paraElBuscador: SelectedAnalysis[] = [
-    ...elegidos,
-    ...yaEstan
-      .filter((a) => !elegidos.some((e) => e.id === a.id))
-      .map((a) => ({ id: a.id, code: a.code }) as SelectedAnalysis),
-  ]
+  // El buscador recibe los que el protocolo ya tiene MÁS los elegidos, así sabe
+  // cuáles son una repetición y qué número les toca.
+  const guardados = yaEstan.map(
+    (a) =>
+      ({
+        clave: `detalle-${a.detalle}`,
+        id: a.id,
+        code: a.code,
+        numero_repeticion: a.numero_repeticion ?? 1,
+      }) as SelectedAnalysis,
+  )
+  const clavesGuardadas = new Set(guardados.map((a) => a.clave))
+  const paraElBuscador: SelectedAnalysis[] = [...guardados, ...elegidos]
+  const numeros = numerosPorFila(paraElBuscador)
 
   return (
     <Dialog open={open} onOpenChange={cerrar}>
@@ -134,11 +147,12 @@ export function AgregarAnalisisDialog({ open, onOpenChange, insuranceId, yaEstan
         </DialogHeader>
 
         <AnalysisSearch
+          insuranceId={insuranceId}
           selectedAnalyses={paraElBuscador}
           onAnalysisChange={(todos) =>
             // El buscador devuelve la lista entera; acá interesan solo los que
             // no estaban en el protocolo.
-            setElegidos(todos.filter((a) => !idsQueYaEstan.includes(a.id)))
+            setElegidos(todos.filter((a) => !clavesGuardadas.has(a.clave)))
           }
         />
 
@@ -156,13 +170,16 @@ export function AgregarAnalisisDialog({ open, onOpenChange, insuranceId, yaEstan
                 entero y volver a cargar los que sí estaban bien. */}
             <ul className="max-h-[25dvh] divide-y divide-slate-100 overflow-y-auto sm:max-h-56">
               {elegidos.map((a) => {
-                const precio = cotizacionPorId.get(a.id)
+                const precio = cotizacion[a.clave]
+                const numero = numeros.get(a.clave) ?? 1
+                const nombre = nombreConRepeticion(a.name, numero)
                 const precioFijo = precio?.precio_fijo != null || (preciosFijosHabilitados && a.cobra_precio_fijo)
-                return <li key={a.id} className="flex items-start gap-3 px-3 py-2.5">
+                return <li key={a.clave} className="flex items-start gap-3 px-3 py-2.5">
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                       <span className="font-mono text-[13px] font-medium text-slate-600">{a.code}</span>
-                      <span className="min-w-0 break-words text-sm font-semibold text-slate-800">{a.name}</span>
+                      <span className="min-w-0 break-words text-sm font-semibold text-slate-800">{nombre}</span>
+                      {numero > 1 && <EtiquetaDuplicado />}
                     </div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
                       {precioFijo && precio && !cotizando ? (
@@ -203,9 +220,9 @@ export function AgregarAnalisisDialog({ open, onOpenChange, insuranceId, yaEstan
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => setElegidos((previos) => previos.filter((e) => e.id !== a.id))}
+                    onClick={() => setElegidos((previos) => previos.filter((e) => e.clave !== a.clave))}
                     disabled={guardando}
-                    aria-label={`Quitar ${a.name} de la lista`}
+                    aria-label={`Quitar ${nombre} de la lista`}
                     title="Quitar de la lista"
                     className="h-7 w-7 shrink-0 p-0 text-slate-400 hover:bg-red-50 hover:text-red-600"
                   >

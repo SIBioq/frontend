@@ -20,11 +20,21 @@ import {
   mismoCodigo,
 } from "../../../lib/codigos-analisis"
 import { usePreciosFijos } from "@/hooks/use-precios-fijos"
+import { AnalisisDuplicadoDialog } from "@/components/common/analisis-duplicado-dialog"
+import { nombreConRepeticion, nuevaClaveDeFila, siguienteNumero } from "@/lib/analisis-repetidos"
+import { traerActo } from "../traer-acto"
 
 
 interface AnalysisSearchProps {
   selectedAnalyses: SelectedAnalysis[]
   onAnalysisChange: (analyses: SelectedAnalysis[]) => void
+  /**
+   * El código del acto que se suma solo con la primera práctica. Lo decide la
+   * obra social (`actoDeIngresoPara`); sin decir nada, el común.
+   */
+  actoQueCorresponde?: string
+  /** Para decir en el cartel cuánto suma repetir un análisis. */
+  insuranceId?: number | null
 }
 
 interface PaginatedResponse<T> {
@@ -66,7 +76,12 @@ const buscarCoincidenciaDeCodigo = (analyses: Analysis[], code: string): Analysi
   return null
 }
 
-export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisSearchProps) {
+export function AnalysisSearch({
+  selectedAnalyses,
+  onAnalysisChange,
+  actoQueCorresponde = ACTO_BIOQUIMICO,
+  insuranceId = null,
+}: AnalysisSearchProps) {
   // Un análisis con precio cargado pero la función deshabilitada se cobra
   // por UB: anunciarle el precio a quien lo elige sería mentirle.
   const { habilitados: preciosFijosHabilitados } = usePreciosFijos()
@@ -88,6 +103,11 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
   // El campo, no el contenedor: el contenedor incluye al desplegable, así que
   // medirlo a él haría que el alto dependiera del alto que acaba de fijarse.
   const campoRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  // Queda puesto al cerrar: el cartel se va con una transición, y vaciarlo o
+  // recalcular el número ahí se vería. Quien manda es `cartelAbierto`.
+  const [porDuplicar, setPorDuplicar] = useState<{ analysis: Analysis; numero: number; veces: number } | null>(null)
+  const [cartelAbierto, setCartelAbierto] = useState(false)
   const [altoDelDesplegable, setAltoDelDesplegable] = useState(ALTO_MAXIMO_DEL_DESPLEGABLE)
   // Dónde estaba el puntero la última vez que se movió de verdad. Ver el
   // `onMouseMove` de las filas.
@@ -128,28 +148,6 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
     hasMore,
     onLoadMore: loadMoreAnalyses,
   })
-
-  /**
-   * Trae el acto bioquímico común del catálogo.
-   *
-   * Se pide recién cuando hace falta —al agregar la primera práctica— y no al
-   * montar: la mayoría de las veces la pantalla se abre y se cierra sin cargar
-   * nada, y sería un viaje al servidor por cada protocolo que no se llegó a
-   * empezar.
-   */
-  const traerActoBioquimico = async (): Promise<Analysis | null> => {
-    try {
-      const url = `${CATALOG_ENDPOINTS.ANALYSIS}?code=${ACTO_BIOQUIMICO}&is_active=true`
-      const response = await apiRequest(url)
-      if (response.ok) {
-        const data: PaginatedResponse<Analysis> = await response.json()
-        return data.results.find((a) => mismoCodigo(a.code, ACTO_BIOQUIMICO)) ?? null
-      }
-    } catch (error) {
-      console.error("Error trayendo el acto bioquímico:", error)
-    }
-    return null
-  }
 
   // Resuelve en una sola petición el código escrito y su posible forma NBU.
   // El backend devuelve ambos si existen; acá siempre gana el literal.
@@ -311,12 +309,21 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
   /**
    * Agrega el análisis elegido, actos bioquímicos incluidos.
    *
-   * EL ACTO COMÚN VIENE CON LA PRIMERA PRÁCTICA
-   * ===========================================
+   * EL ACTO VIENE CON LA PRIMERA PRÁCTICA
+   * =====================================
    * Todo protocolo lleva un acto, así que hacerlo tipear siempre es hacer
    * tipear siempre lo mismo. Se agrega junto con la primera práctica y UNA
    * SOLA VEZ: si quien atiende lo saca —porque este caso no lo lleva— no
    * vuelve al agregar la siguiente.
+   *
+   * Cuál, lo dice `actoQueCorresponde`: con una obra social de internación es
+   * el ABI (661001) y no el común. Se agregaba siempre el común, y el
+   * protocolo del internado salía facturado con el acto equivocado si nadie
+   * se acordaba de cambiarlo.
+   *
+   * Se pide al catálogo recién acá y no al montar: la mayoría de las veces la
+   * pantalla se abre y se cierra sin cargar nada, y sería un viaje al
+   * servidor por cada protocolo que no se llegó a empezar.
    *
    * Es la diferencia con cómo funcionaba antes, que lo reponía en cada
    * agregado: sacarlo era imposible, volvía solo y había que borrarlo al final
@@ -331,34 +338,29 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
    * Los actos se siguen pudiendo elegir del buscador como cualquier práctica:
    * cuál corresponde lo sabe quien atiende, no el código del análisis.
    */
-  const handleAddAnalysis = async (analysis: Analysis) => {
-    if (selectedAnalyses.find((a) => a.id === analysis.id)) {
-      toast.info(`El análisis "${analysis.name}" ya está seleccionado`)
-      setSearchTerm("")
-      setShowResults(false)
-      return
-    }
-
+  const agregar = async (analysis: Analysis, confirmarDuplicado = false) => {
     const selectedAnalysis: SelectedAnalysis = {
       ...analysis,
+      clave: nuevaClaveDeFila(),
       is_authorized: false,
+      ...(confirmarDuplicado ? { confirmar_duplicado: true } : {}),
     }
 
     // La primera práctica del protocolo, sin ningún acto todavía: se suma el
-    // común. Se mira que no haya NINGÚN acto y no solo el común, para no
-    // pisarle el ABI al internado.
+    // que corresponde. Se mira que no haya NINGÚN acto y no solo ese, para no
+    // pisarle el ABI al anónimo ni el que alguien eligió a mano.
     const yaHayActo = selectedAnalyses.some((a) => esActoDeIngreso(a.code))
     const yaHayPractica = selectedAnalyses.some((a) => !esActoDeIngreso(a.code))
     const esLaPrimeraPractica =
       !esActoDeIngreso(analysis.code) && !yaHayActo && !yaHayPractica
 
-    const actoAutomatico = esLaPrimeraPractica ? await traerActoBioquimico() : null
+    const actoAutomatico = esLaPrimeraPractica ? await traerActo(apiRequest, actoQueCorresponde) : null
 
     // Los actos van arriba de todo y ordenados por código: son el ítem de
     // facturación del protocolo, no una práctica más en el medio de la lista.
     const conElNuevo = [...selectedAnalyses, selectedAnalysis]
     if (actoAutomatico) {
-      conElNuevo.push({ ...actoAutomatico, is_authorized: false })
+      conElNuevo.push({ ...actoAutomatico, clave: nuevaClaveDeFila(), is_authorized: false })
     }
     const actos = conElNuevo
       .filter((a) => esActoDeIngreso(a.code))
@@ -368,7 +370,7 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
     onAnalysisChange([...actos, ...practicas])
 
     if (actoAutomatico) {
-      toast.success(`Acto bioquímico (${ACTO_BIOQUIMICO}) agregado`, {
+      toast.success(`${actoAutomatico.name} (${actoAutomatico.code}) agregado`, {
         description: "Si este protocolo no lo lleva, se puede quitar.",
       })
     }
@@ -376,23 +378,42 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
     if (analysis.is_obsolete) {
       toast.warning(`"${analysis.name}" está marcado como en desuso (sin UB vigente). Verificá antes de continuar.`)
     } else {
-      toast.success(`Análisis "${analysis.name}" agregado`)
+      const nombre = nombreConRepeticion(analysis.name, siguienteNumero(selectedAnalyses, analysis.id))
+      toast.success(`Análisis "${nombre}" agregado`)
     }
 
     setSearchTerm("")
     setShowResults(false)
   }
 
-  const filteredResults = searchResults.filter(
-    (analysis) => !selectedAnalyses.find((selected) => selected.id === analysis.id),
-  )
+  /**
+   * REPETIR SE PUEDE, PERO PREGUNTANDO
+   * ==================================
+   * Los que ya están se siguen ofreciendo, avisando: un hemocultivo se pide dos
+   * veces a propósito. Como la repetición se cobra, antes de sumarla se abre el
+   * cartel, venga del botón o del Enter.
+   */
+  const yaEsta = (analysis: Analysis) => selectedAnalyses.some((a) => a.id === analysis.id)
+
+  const handleAddAnalysis = async (analysis: Analysis) => {
+    if (yaEsta(analysis)) {
+      setPorDuplicar({
+        analysis,
+        numero: siguienteNumero(selectedAnalyses, analysis.id),
+        veces: selectedAnalyses.filter((a) => a.id === analysis.id).length + 1,
+      })
+      setCartelAbierto(true)
+      return
+    }
+    await agregar(analysis)
+  }
 
   // El código exacto queda primero; después viene su posible forma NBU. Así
   // Enter no toma un resultado parcial mientras el usuario escribe rápido.
   const codigosCandidatos = candidatosDeCodigo(searchTerm)
   const orderedResults = codigosCandidatos.length === 0
-    ? filteredResults
-    : [...filteredResults].sort(
+    ? searchResults
+    : [...searchResults].sort(
         (a, b) => {
           const posicionA = codigosCandidatos.findIndex((code) => mismoCodigo(a.code, code))
           const posicionB = codigosCandidatos.findIndex((code) => mismoCodigo(b.code, code))
@@ -458,7 +479,7 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
           )
           if (!response.ok) throw new Error("Búsqueda no disponible")
           const data: PaginatedResponse<Analysis> = await response.json()
-          const first = data.results.find((analysis) => !selectedAnalyses.some((selected) => selected.id === analysis.id))
+          const first = data.results[0]
           if (first) await handleAddAnalysis(first)
           else toast.error(`No encontramos un análisis disponible para "${term}"`)
         } catch {
@@ -479,6 +500,7 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
       <div className="relative" ref={campoRef}>
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
         <Input
+          ref={inputRef}
           placeholder="Buscar por nombre o código... (↑↓ para elegir, Enter agrega)"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -556,6 +578,9 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
                   {analysis.is_urgent && <span className="font-medium text-rose-700">Urgente</span>}
                   {analysis.is_obsolete && <span className="font-medium text-amber-700">En desuso</span>}
                   {analysis.requires_derivacion && <span>Requiere derivación</span>}
+                  {yaEsta(analysis) && (
+                    <span className="font-semibold text-[#92400e]">Ya está en el protocolo</span>
+                  )}
                 </div>
               </div>
               <Button
@@ -563,7 +588,7 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
                 variant="outline"
                 size="sm"
                 onClick={() => handleAddAnalysis(analysis)}
-                aria-label={`Agregar ${analysis.name}`}
+                aria-label={yaEsta(analysis) ? `Agregar ${analysis.name} otra vez` : `Agregar ${analysis.name}`}
                 className="h-8 w-8 shrink-0 border-slate-300 p-0 text-[#204983] hover:border-[#204983] hover:bg-blue-50"
               >
                 <Plus className="h-4 w-4" />
@@ -578,13 +603,13 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
             </div>
           )}
 
-          {!hasMore && filteredResults.length > 0 && (
+          {!hasMore && searchResults.length > 0 && (
             <div className="text-center p-2 text-xs text-gray-400">No hay más resultados</div>
           )}
         </div>
       )}
 
-      {showResults && searchTerm && filteredResults.length === 0 && !isSearching && (
+      {showResults && searchTerm && searchResults.length === 0 && !isSearching && (
         <div
           onMouseDown={(event) => event.preventDefault()}
           className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg p-4 text-center text-gray-500">
@@ -592,6 +617,20 @@ export function AnalysisSearch({ selectedAnalyses, onAnalysisChange }: AnalysisS
           <p className="text-sm">No se encontraron análisis para "{searchTerm}"</p>
         </div>
       )}
+
+      <AnalisisDuplicadoDialog
+        open={cartelAbierto}
+        analysis={porDuplicar?.analysis ?? null}
+        numero={porDuplicar?.numero ?? 2}
+        veces={porDuplicar?.veces ?? 2}
+        insuranceId={insuranceId}
+        onCancelar={() => setCartelAbierto(false)}
+        onConfirmar={() => {
+          setCartelAbierto(false)
+          if (porDuplicar) void agregar(porDuplicar.analysis, true)
+        }}
+        onCerrado={() => inputRef.current?.focus()}
+      />
     </div>
   )
 }

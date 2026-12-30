@@ -1,6 +1,6 @@
 "use client"
 
-import type { KeyboardEvent } from "react"
+import type { KeyboardEvent, ReactNode } from "react"
 import {
   AlertTriangle,
   CheckCircle2,
@@ -34,6 +34,7 @@ import { BillingEntitySelect } from "@/components/configuration/components/billi
 import { AnalysisSearch } from "./analysis-search"
 import { AnalysisTable } from "./analysis-table"
 import { TRAJO_ORDEN_OPTIONS, type TrajoOrdenStatus } from "@/lib/protocol-order"
+import { actoDeIngresoPara } from "@/lib/codigos-analisis"
 import { getSendMethodAction } from "@/lib/status-styles"
 import { SelectorDeCuenta } from "@/components/common/forma-de-pago"
 import { formatMonto, parseMonto, sumarMonto, sugerenciasDeMonto } from "@/lib/montos"
@@ -263,7 +264,7 @@ interface ProtocolFormProps {
   coseguroAmount: string
   unplannedTransactions: UnplannedTransactionInput[]
   totals: Totals
-  quoteById?: Record<number, QuoteDetail>
+  quotePorFila?: Record<string, QuoteDetail>
   onAnalysisChange: (analyses: SelectedAnalysis[]) => void
   onDoctorSelect: (doctor: Doctor | null) => void
   onInsuranceSelect: (insurance: Insurance | null) => void
@@ -284,6 +285,8 @@ interface ProtocolFormProps {
   onExtraAmountsChange: (amounts: { material_descartable_amount: string; derivacion_amount: string }) => void
   onCoseguroChange: (value: string) => void
   onUnplannedTransactionsChange: (items: UnplannedTransactionInput[]) => void
+  /** «Autorizar en Kitsun», debajo de la tabla, cuando la obra social se autoriza por ahí. */
+  kitsun?: ReactNode
 }
 
 export function ProtocolForm({
@@ -313,7 +316,7 @@ export function ProtocolForm({
   coseguroAmount,
   unplannedTransactions,
   totals,
-  quoteById,
+  quotePorFila,
   onAnalysisChange,
   onDoctorSelect,
   onInsuranceSelect,
@@ -334,6 +337,7 @@ export function ProtocolForm({
   onExtraAmountsChange,
   onCoseguroChange,
   onUnplannedTransactionsChange,
+  kitsun,
 }: ProtocolFormProps) {
   const isAnonymousPatient = Boolean(patient?.is_anonymous)
   const enEfectivo = parseMonto(pagoEfectivo)
@@ -602,7 +606,12 @@ export function ProtocolForm({
             <TestTube className="h-4 w-4 sm:h-5 sm:w-5 text-[#204983]" />
             <h3 className="text-base sm:text-lg font-semibold text-[#204983]">Búsqueda de Análisis</h3>
           </div>
-          <AnalysisSearch selectedAnalyses={selectedAnalyses} onAnalysisChange={onAnalysisChange} />
+          <AnalysisSearch
+            insuranceId={selectedInsurance?.id ?? null}
+            selectedAnalyses={selectedAnalyses}
+            onAnalysisChange={onAnalysisChange}
+            actoQueCorresponde={actoDeIngresoPara(selectedInsurance)}
+          />
         </div>
 
         {/* Analysis Table with Authorization */}
@@ -612,8 +621,10 @@ export function ProtocolForm({
           selectedInsurance={selectedInsurance}
           isPrivateInsurance={isPrivateInsurance}
           forcePrivateAnalyses={shouldShowPreauth && preauthStatus === "no_trajo"}
-          quoteById={quoteById}
+          quotePorFila={quotePorFila}
         />
+
+        {kitsun}
 
         {/* TODOS LOS COBROS DE LA OBRA SOCIAL VAN DESPUÉS DE LOS ANÁLISIS
             ==============================================================

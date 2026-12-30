@@ -97,6 +97,13 @@ export const PERMISSIONS = {
     codename: "gestionar_impresiones",
     name: "Puede imprimir y enviar protocolos",
   },
+
+  // Usuario y clave de Kitsun, y qué obras sociales se autorizan ahí. Usar la
+  // clave para autorizar no lo pide: la cuenta es del laboratorio.
+  MANAGE_AUTHORIZATIONS: {
+    codename: "administrar_autorizaciones",
+    name: "Puede administrar las páginas de autorización y sus credenciales",
+  },
 } as const
 
 /**

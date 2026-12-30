@@ -2,6 +2,8 @@
 // TIPOS CENTRALIZADOS - SISTEMA DE LABORATORIO
 // ============================================================================
 
+import type { ResultadoKitsun } from "@/lib/puente-kitsun"
+
 // Tipos base del sistema
 export interface BaseEntity {
   id: number
@@ -341,6 +343,8 @@ export interface Insurance {
   charges_material_descartable?: boolean
   charges_derivacion?: boolean
   requires_preauthorization?: boolean
+  /** Id de la obra social en Kitsun (APROSS = 15). null: no se autoriza ahí. */
+  kitsun_integracion?: number | null
   /** La OOSS factura por Centro o Clínica según la preautorización: se elige en el ingreso. */
   chooses_billing_entity?: boolean
   /** El paciente paga como particular y la OOSS le reintegra después. */
@@ -355,6 +359,11 @@ export interface Insurance {
   nbu?: Nbu | number | null
   /** Nombre del NBU asignado, aunque esté inactivo. null = usa el principal. */
   nbu_name?: string | null
+  /**
+   * Es la de internación de alguna obra social («Apross - Internación»). Lo
+   * deduce el backend del nombre; el ingreso le pone el ABI en vez del acto común.
+   */
+  es_internacion?: boolean
   /** Entidad de facturación a la que se presenta esta OOSS actualmente (null = sin asignar). */
   billing_entity?: { id: number; name: string } | null
   creation?: CreationAudit
@@ -570,7 +579,6 @@ export interface SubmoduloDeCorroboracion {
 export interface SubmoduloEvaluado {
   id: number
   protocol_detail: number
-  /** La pantalla agrupa por análisis, no por detalle del protocolo. */
   analysis: number
   nombre: string
   total_esperado: string
@@ -737,6 +745,10 @@ export interface ProtocolBillingBreakdown {
 export interface ProtocolDetail {
   id: number
   analysis: number
+  /** 1 si es el primero de ese análisis en el protocolo; 2, 3… si está repetido. */
+  numero_repeticion?: number
+  /** `name` ya viene con el número: «Hemocultivo (2)». */
+  es_duplicado?: boolean
   /** false: práctica administrativa; se lista en el protocolo pero no tiene resultados. */
   lleva_resultado?: boolean
   is_authorized: boolean
@@ -766,6 +778,8 @@ export interface ProtocolDetail {
 export interface ProtocolDetailInput {
   analysis: number
   is_authorized: boolean
+  /** Repetir un análisis se cobra: sin esto el servidor lo rechaza. */
+  confirmar_duplicado?: boolean
 }
 
 export interface Protocol {
@@ -793,6 +807,7 @@ export interface Protocol {
     charges_material_descartable?: boolean
     charges_derivacion?: boolean
     requires_preauthorization?: boolean
+    kitsun_integracion?: number | null
   }
   affiliate_number: string
   status: ProtocolStatus
@@ -1008,6 +1023,8 @@ export interface CreateProtocolInput {
   derivacion_amount_override?: string
   details: ProtocolDetailInput[]
   unplanned_transactions_input?: UnplannedTransactionInput[]
+  /** Lo que autorizó Kitsun desde el ingreso, antes de crear el protocolo. */
+  autorizacion_kitsun?: ResultadoKitsun
 }
 
 export interface Signature {
@@ -1152,6 +1169,12 @@ export interface ResultDetermination {
 
 export interface ResultAnalysis {
   id: number
+  /** Lo que separa los resultados de un análisis de los de su repetición. */
+  protocol_detail_id?: number
+  /** 1 si es el primero de ese análisis en el protocolo; 2, 3… si está repetido. */
+  numero_repeticion?: number
+  /** `name` ya viene con el número: «Hemocultivo (2)». */
+  es_duplicado?: boolean
   name: string
   code: string
   is_urgent: boolean
@@ -1425,6 +1448,12 @@ export interface AppConfig {
 
 export interface SelectedAnalysis extends Analysis {
   is_authorized: boolean
+  /** Identifica la FILA. El `id` es del análisis y se repite. */
+  clave: string
+  /** Se aceptó el cartel de «ya está en este protocolo». */
+  confirmar_duplicado?: boolean
+  /** Sólo en los que el protocolo ya tiene guardados. */
+  numero_repeticion?: number
 }
 
 // ============================================================================
@@ -1633,11 +1662,11 @@ export interface TwoFactorConfirmResponse {
 /**
  * `POST /auth/2fa/confirm/` cuando el alta se hace con el pase del login
  * (enrolamiento obligatorio): además de los códigos cierra el login, así que
- * trae también los tokens.
+ * trae también la sesión: el usuario y el CSRF (los JWT quedan en cookies
+ * HttpOnly).
  */
 export interface TwoFactorEnrollmentConfirmResponse extends TwoFactorConfirmResponse {
-  access: string
-  refresh: string
+  csrf_token: string
   user: User
 }
 

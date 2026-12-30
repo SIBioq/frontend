@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import type { useProtocolResults } from "@/hooks/use-protocol-results"
 import { toast } from "sonner"
 import { ValidationResultRow } from "./validation-result-row"
+import { EtiquetaDuplicado } from "@/components/common/etiqueta-duplicado"
 import { ResumenDeResultados } from "@/components/common/resumen-de-resultados"
 import { cn } from "@/lib/utils"
 import { ENTRADA_ABAJO } from "@/lib/entrada"
@@ -41,7 +42,7 @@ export function ProtocolValidationLoader({ controller }: ProtocolValidationLoade
       // el grupo completo, así uno con todas excluidas colapsa igual.
       const todoValidado =
         g.determinations.length > 0 && g.determinations.every((d) => d.excluido || d.is_valid)
-      if (todoValidado) collapsed.add(g.analysis.id)
+      if (todoValidado) collapsed.add(g.id)
     })
     setCollapsedIds(collapsed)
     setCollapseInit(true)
@@ -160,21 +161,22 @@ export function ProtocolValidationLoader({ controller }: ProtocolValidationLoade
           const validated = activas.filter((d) => d.is_valid).length
           const excluidas = group.determinations.length - activas.length
           return (
-            <section key={group.analysis.id}>
+            <section key={group.id}>
               <button
                 type="button"
-                onClick={() => toggleCollapse(group.analysis.id)}
+                onClick={() => toggleCollapse(group.id)}
                 className="mb-2 flex w-full items-center justify-between gap-2 text-left"
               >
                 <h3 className="flex items-center gap-2 text-sm font-bold text-gray-800">
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${collapsedIds.has(group.analysis.id) ? "-rotate-90" : ""}`}
+                    className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${collapsedIds.has(group.id) ? "-rotate-90" : ""}`}
                   />
                   <FlaskConical className="h-4 w-4 text-[#204983]" />
                   {group.analysis.name}
+                  {group.analysis.es_duplicado && <EtiquetaDuplicado />}
                 </h3>
                 <span className="flex min-w-0 items-center gap-3">
-                  {collapsedIds.has(group.analysis.id) ? (
+                  {collapsedIds.has(group.id) ? (
                     <ResumenDeResultados determinaciones={group.determinations} />
                   ) : null}
                   <Badge variant="outline" className="shrink-0 text-xs text-gray-500">
@@ -187,7 +189,7 @@ export function ProtocolValidationLoader({ controller }: ProtocolValidationLoade
                   )}
                 </span>
               </button>
-              {!collapsedIds.has(group.analysis.id) && (
+              {!collapsedIds.has(group.id) && (
               <div className="space-y-2">
                 {group.determinations.map((result) => (
                   <ValidationResultRow

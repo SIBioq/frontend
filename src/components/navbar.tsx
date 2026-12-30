@@ -12,6 +12,8 @@ import { PERMISSIONS } from "@/config/permissions"
 import { GlobalSearch } from "@/components/search/global-search"
 import { useScrollReveal } from "@/hooks/use-scroll-reveal"
 import { useHayBorradorDeIngreso } from "@/hooks/use-hay-borrador-de-ingreso"
+import { useTemporada } from "@/contexts/temporada-context"
+import { PesebreConEstrella } from "@/components/temporada"
 
 // En pantallas táctiles el hover no existe (el navegador lo emula con el tap y
 // deja la barra "pegada"), así que ahí la búsqueda se abre solo con el botón.
@@ -106,6 +108,8 @@ export const Navbar: React.FC = () => {
   // pinta en ámbar. Va antes del `if (!user)` de abajo para no romper la
   // regla de los hooks.
   const hayBorrador = useHayBorradorDeIngreso()
+  // En las fiestas el logo va sin el ícono, con el pesebre y la estrella al lado.
+  const { adornos } = useTemporada()
   const navRef = useRef<HTMLElement>(null)
   // Alto real medido, no un valor fijo: la navbar cambia de alto entre sus
   // tres formas, y el espaciador tiene que coincidir exacto o el salto se ve.
@@ -132,7 +136,7 @@ export const Navbar: React.FC = () => {
   const medidaIzquierda = useRef<HTMLDivElement>(null)
   const medidaDerecha = useRef<HTMLDivElement>(null)
   const medidaUsuario = useRef<HTMLDivElement>(null)
-  const medidaLogo = useRef<HTMLImageElement>(null)
+  const medidaLogo = useRef<HTMLDivElement>(null)
   const medidaIzquierda2 = useRef<HTMLDivElement>(null)
   const medidaDerecha2 = useRef<HTMLDivElement>(null)
 
@@ -390,23 +394,44 @@ export const Navbar: React.FC = () => {
       </NavLink>
     ))
 
-  const logo = (alto: string, conBusqueda: boolean) => (
+  /**
+   * El logo. Fuera de temporada, el de siempre (ícono + LABSALUD). En las
+   * fiestas, sólo el texto con el pesebre a la izquierda y la estrella de Belén
+   * sobre el techo. La estrella es un botón aparte: tocarla no lleva al inicio.
+   */
+  const contenidoDelLogo = (celularLogo: boolean, conEnlace: boolean, alTocar?: () => void) => {
+    const imagen = (
+      <img
+        src={adornos ? "/logo_texto.svg" : "/logo_icono.svg"}
+        alt="Inicio"
+        className={`${adornos ? (celularLogo ? "h-[18px]" : "h-[26px]") : celularLogo ? "h-7" : "h-9"} w-auto object-contain`}
+        onError={(e) => {
+          const target = e.target as HTMLImageElement
+          target.src = "/placeholder.svg?height=48&width=160&text=LOGO"
+        }}
+      />
+    )
+    return (
+      <>
+        {adornos ? <PesebreConEstrella alto={celularLogo ? 22 : 38} /> : null}
+        {conEnlace ? (
+          <Link to="/" onClick={alTocar} className={`flex items-center ${adornos ? "mb-1" : ""}`}>
+            {imagen}
+          </Link>
+        ) : (
+          <span className={`flex items-center ${adornos ? "mb-1" : ""}`}>{imagen}</span>
+        )}
+      </>
+    )
+  }
+
+  const logo = (celularLogo: boolean, conBusqueda: boolean) => (
     <div
-      className="flex flex-shrink-0 justify-center"
+      className={`flex flex-shrink-0 justify-center ${adornos ? `items-end ${celularLogo ? "gap-2" : "gap-3"}` : ""}`}
       onMouseEnter={conBusqueda ? handleLogoMouseEnter : undefined}
       onMouseLeave={conBusqueda ? handleLogoMouseLeave : undefined}
     >
-      <Link to="/" onClick={conBusqueda ? undefined : closeAllMenus} className="flex items-center">
-        <img
-          src="/logo_icono.svg"
-          alt="Inicio"
-          className={`${alto} w-auto object-contain`}
-          onError={(e) => {
-            const target = e.target as HTMLImageElement
-            target.src = "/placeholder.svg?height=48&width=160&text=LOGO"
-          }}
-        />
-      </Link>
+      {contenidoDelLogo(celularLogo, true, conBusqueda ? undefined : closeAllMenus)}
     </div>
   )
 
@@ -430,6 +455,10 @@ export const Navbar: React.FC = () => {
       conTeclado={abiertoConTeclado}
       onCerrar={cerrarMenuDeUsuario}
       onCerrarSesion={cerrarSesion}
+      barra={barra}
+      // El de las esquinas de abajo de la barra. En el celular, con el menú ☰
+      // abierto, la barra sigue en él sin esquinas.
+      radioDeLaBarra={celular ? (isMobileMenuOpen ? 0 : 8) : 25}
     />
   )
 
@@ -455,7 +484,7 @@ export const Navbar: React.FC = () => {
         // atributo — y `.relative` está después de `.fixed`, así que ganaría
         // siempre y la navbar nunca se despegaría.
         // Cerrando sesión la navbar se va por arriba, entera, después de los
-        // 200ms que tarda el menú de usuario en plegarse (`MS_DEL_MENU`): el
+        // 260ms que tarda el menú de usuario en plegarse (`MS_DEL_MENU`): el
         // menú se cierra primero y la barra se va después, no las dos encima.
         // El `transform` que la mueve es justamente lo que el comentario de
         // acá arriba evita el resto del tiempo, y acá no molesta: los menús y
@@ -463,7 +492,7 @@ export const Navbar: React.FC = () => {
         // adentro al que cambiarle el marco de referencia.
         className={`w-full ${celular ? "px-0" : "px-4"} ${
           cerrandoSesion
-            ? "pointer-events-none -translate-y-full opacity-0 transition-all duration-500 delay-200 ease-in"
+            ? "pointer-events-none -translate-y-full opacity-0 transition-all duration-500 delay-[260ms] ease-in"
             : "transition-[top] duration-300 ease-out"
         } ${isAtTop ? "relative" : "fixed inset-x-0 z-50"}`}
       >
@@ -483,7 +512,9 @@ export const Navbar: React.FC = () => {
           <div ref={medidaUsuario} className="flex w-max flex-shrink-0">
             <BotonDeUsuario user={user} abierto={false} paraMedir />
           </div>
-          <img ref={medidaLogo} src="/logo_icono.svg" alt="" className="h-9 w-auto flex-shrink-0" />
+          <div ref={medidaLogo} className={`flex w-max flex-shrink-0 ${adornos ? "items-end gap-3" : ""}`}>
+            {contenidoDelLogo(false, false)}
+          </div>
           <div ref={medidaIzquierda2} className="flex w-max flex-shrink-0 items-center gap-4">
             {enlaces(leftNavItems, { tabIndex: -1 })}
           </div>
@@ -495,18 +526,15 @@ export const Navbar: React.FC = () => {
         {!celular ? (
           <div
             ref={barra}
-            // La barra y el menú son una sola pieza: al abrir, la esquina de
-            // abajo a la derecha se vuelve recta y el menú baja pegado a ese
-            // borde. Al cerrar, la esquina recién se redondea cuando el menú
-            // terminó de plegarse.
-            className={`relative z-40 mx-4 rounded-bl-[25px] bg-white px-8 py-4 shadow-lg transition-[border-bottom-right-radius] duration-200 ease-out motion-reduce:transition-none ${
-              isUserMenuOpen ? "rounded-br-none delay-0" : "rounded-br-[25px] delay-[120ms]"
-            }`}
+            // La barra y el menú de usuario son una sola pieza: la pinta la
+            // silueta del menú (`useGotaDelMenu`), que se deforma al abrirlo.
+            // El fondo y la sombra de acá son sólo hasta que la silueta se mide.
+            className="relative z-40 mx-4 rounded-b-[25px] bg-white px-8 py-4 shadow-lg"
           >
             {forma === "completa" ? (
               <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
                 <div className="flex min-w-0 items-center justify-center gap-8">{enlaces(leftNavItems)}</div>
-                <div className="mx-8">{logo("h-9", true)}</div>
+                <div className="mx-8">{logo(false, true)}</div>
                 <div className="flex min-w-0 items-center gap-8">
                   <div className="flex min-w-0 flex-1 items-center justify-center gap-8">{enlaces(rightNavItems)}</div>
                   {usuario}
@@ -516,7 +544,7 @@ export const Navbar: React.FC = () => {
               <>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
                   <span />
-                  {logo("h-9", true)}
+                  {logo(false, true)}
                   <div className="flex min-w-0 justify-end">{usuario}</div>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-x-8">
@@ -538,7 +566,7 @@ export const Navbar: React.FC = () => {
               <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1">
                 <div className="flex min-w-0 justify-start">{usuario}</div>
                 {/* 28 px y no 32: así «María» entra entero desde 360 px. */}
-                {logo("h-7", false)}
+                {logo(true, false)}
                 <div className="flex items-center justify-end">
                   {/* Sin hover en touch: acá la búsqueda se abre con un tap. */}
                   <button
