@@ -37,6 +37,7 @@ import { isActoBioquimico } from "@/lib/codigos-analisis"
 import { cn } from "@/lib/utils"
 import { formatDateTime } from "@/utils/date-utils"
 import { MensajesDeWhatsApp } from "./mensajes-de-whatsapp"
+import { EtiquetaDuplicado } from "@/components/common/etiqueta-duplicado"
 import { AnalysisPriceSummary } from "./analysis-price-summary"
 import { ProtocolBillingBreakdown } from "./protocol-billing-breakdown"
 import { AutorizarEnKitsun } from "./autorizar-en-kitsun"
@@ -437,6 +438,7 @@ export function ProtocolDetailView(props: ProtocolDetailViewProps) {
                             {d.name}
                           </span>
                           <div className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+                            {d.es_duplicado && <EtiquetaDuplicado />}
                             <AnalysisPriceSummary detail={d} />
                             {d.is_urgent && (
                               <span className="text-xs font-medium text-rose-700">Urgente</span>

@@ -15,6 +15,7 @@ import type { Result } from "@/types"
 import { ResultDeterminationRow } from "./result-determination-row"
 import { ExclusionConfirmDialog } from "./exclusion-confirm-dialog"
 import { ExcluirSinResultadoDialog } from "./excluir-sin-resultado-dialog"
+import { EtiquetaDuplicado } from "@/components/common/etiqueta-duplicado"
 import { ResumenDeResultados } from "@/components/common/resumen-de-resultados"
 import { cn } from "@/lib/utils"
 import { ENTRADA_ABAJO } from "@/lib/entrada"
@@ -63,7 +64,7 @@ export function ProtocolResultsLoader({ controller }: ProtocolResultsLoaderProps
       // análisis con todas las determinaciones excluidas colapsa igual.
       const allLoaded =
         g.determinations.length > 0 && g.determinations.every((d) => d.excluido || !!d.value)
-      if (allLoaded) collapsed.add(g.analysis.id)
+      if (allLoaded) collapsed.add(g.id)
     })
     setCollapsedIds(collapsed)
     setCollapseInit(true)
@@ -334,25 +335,26 @@ export function ProtocolResultsLoader({ controller }: ProtocolResultsLoaderProps
           const excluidas = group.determinations.length - activas.length
           const vacias = canEdit && !isCancelled ? sinResultado(group.determinations) : []
           return (
-            <section key={group.analysis.id}>
+            <section key={group.id}>
               {/* El botón de dejar fuera va AL LADO del de colapsar y no
                   adentro: un botón dentro de otro no es HTML válido, y el clic
                   colapsaría el grupo además de abrir el diálogo. */}
               <div className="mb-2 flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => toggleCollapse(group.analysis.id)}
+                onClick={() => toggleCollapse(group.id)}
                 className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
               >
                 <h3 className="flex items-center gap-2 text-sm font-bold text-gray-800">
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${collapsedIds.has(group.analysis.id) ? "-rotate-90" : ""}`}
+                    className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${collapsedIds.has(group.id) ? "-rotate-90" : ""}`}
                   />
                   <FlaskConical className="h-4 w-4 text-[#204983]" />
                   {group.analysis.name}
+                  {group.analysis.es_duplicado && <EtiquetaDuplicado />}
                 </h3>
                 <span className="flex min-w-0 items-center gap-3">
-                  {collapsedIds.has(group.analysis.id) ? (
+                  {collapsedIds.has(group.id) ? (
                     <ResumenDeResultados determinaciones={group.determinations} />
                   ) : null}
                   <Badge variant="outline" className="shrink-0 text-xs text-gray-500">
@@ -383,7 +385,7 @@ export function ProtocolResultsLoader({ controller }: ProtocolResultsLoaderProps
                 </button>
               )}
               </div>
-              {!collapsedIds.has(group.analysis.id) && (
+              {!collapsedIds.has(group.id) && (
               <div className="space-y-2">
                 {group.determinations.map((result) => {
                   const calc = calculateFormulaValue(result, results, values)
@@ -443,7 +445,7 @@ export function ProtocolResultsLoader({ controller }: ProtocolResultsLoaderProps
                     que frena es el botón de validar, que es cuando alguien
                     firma que el resultado está bien. */}
                 {submodulos
-                  .filter((s) => s.analysis === group.analysis.id)
+                  .filter((s) => (group.analysis.protocol_detail_id != null ? s.protocol_detail : s.analysis) === group.id)
                   .map((s) => (
                     <div
                       key={s.id}

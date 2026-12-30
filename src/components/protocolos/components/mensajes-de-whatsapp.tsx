@@ -61,7 +61,8 @@ import { cn } from "@/lib/utils"
  * la glucemia?».
  */
 
-type AnalisisDelMensaje = { analysis_id: number | null; code: string; name: string }
+/** `detail_id` falta en los mensajes viejos: se anotaba sólo el análisis. */
+type AnalisisDelMensaje = { detail_id?: number | null; analysis_id: number | null; code: string; name: string }
 
 type Mensaje = {
   id: number
@@ -212,7 +213,7 @@ function Globo({ mensaje }: { mensaje: Mensaje }) {
           <div className="mt-1 flex flex-wrap gap-1">
             {mensaje.analyses.map((analisis) => (
               <span
-                key={`${mensaje.id}-${analisis.analysis_id}-${analisis.code}`}
+                key={`${mensaje.id}-${analisis.detail_id ?? analisis.analysis_id}-${analisis.code}`}
                 className="rounded border border-black/10 bg-white/70 px-1.5 py-0.5 text-[11px] text-gray-700"
               >
                 <span className="font-mono text-[10px] text-gray-500">{analisis.code}</span>{" "}
@@ -380,7 +381,7 @@ export function MensajesDeWhatsApp({ protocolId }: { protocolId: number }) {
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {pendientes.map((analisis) => (
                   <span
-                    key={`pendiente-${analisis.analysis_id}`}
+                    key={`pendiente-${analisis.detail_id ?? analisis.analysis_id}`}
                     className="rounded-md border border-amber-200 bg-white px-2 py-0.5 text-xs text-amber-900"
                   >
                     <span className="font-mono text-[10px] text-amber-700">{analisis.code}</span>{" "}

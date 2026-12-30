@@ -36,6 +36,8 @@ type FormulaDetermination = {
 
 type FormulaAnalysis = {
   code: string
+  /** De qué fila del protocolo es: con el análisis repetido, `code` no alcanza. */
+  protocol_detail_id?: number
 }
 
 export type FormulaResult = {
@@ -155,23 +157,74 @@ const inferredCodeForIndex = (analysisCode: string, index: number): string =>
   `${analysisCode}_${String(index + 1).padStart(3, "0")}`
 
 const buildResultCodeMap = (results: FormulaResult[]): Map<number, string> => {
-  const byAnalysis = new Map<string, FormulaResult[]>()
+  // Por detalle: si el análisis está repetido, cada uno cuenta desde uno.
+  const byDetail = new Map<string, FormulaResult[]>()
 
   results.forEach((result) => {
-    const list = byAnalysis.get(result.analysis.code) || []
+    const key = `${result.analysis.protocol_detail_id ?? ""}-${result.analysis.code}`
+    const list = byDetail.get(key) || []
     list.push(result)
-    byAnalysis.set(result.analysis.code, list)
+    byDetail.set(key, list)
   })
 
   const resultCodes = new Map<number, string>()
-  byAnalysis.forEach((analysisResults, analysisCode) => {
-    analysisResults.forEach((result, index) => {
+  byDetail.forEach((detailResults) => {
+    detailResults.forEach((result, index) => {
       // El código real primero. La posición solo si no vino ninguno.
-      resultCodes.set(result.id, result.determination.code || inferredCodeForIndex(analysisCode, index))
+      resultCodes.set(result.id, result.determination.code || inferredCodeForIndex(result.analysis.code, index))
     })
   })
 
   return resultCodes
+}
+
+type ComponenteResuelto<T> = {
+  /** `undefined`: no está en el protocolo, o hay varios y no se puede elegir. */
+  componente: T | undefined
+  /** Es de otro análisis que está más de una vez. */
+  repetido: boolean
+  nombre: string
+}
+
+/**
+ * QUÉ FILA ES EL COMPONENTE, CUANDO EL ANÁLISIS ESTÁ REPETIDO
+ * ==========================================================
+ * Con dos hemogramas hay dos hematocritos con el mismo código. Cada fórmula usa
+ * el de SU hemograma: tomar el del otro da un número creíble y equivocado, sin
+ * ningún error a la vista.
+ *
+ * Si la fórmula apunta a otro análisis y ése está repetido, no hay forma de
+ * saber a cuál se refería: no se elige uno en silencio. Queda como faltante,
+ * diciendo por qué, y el valor se carga a mano.
+ *
+ * El backend tiene la misma regla en `laboratory/results/dependencias.py`.
+ */
+export const resolveComponent = <T extends FormulaResult>(
+  code: string,
+  result: FormulaResult,
+  allResults: T[],
+  codeByResult: Map<number, string>,
+): ComponenteResuelto<T> => {
+  const candidatos = allResults.filter((r) => codeByResult.get(r.id) === code)
+  const nombre = candidatos[0]?.determination.name ?? code
+  const detalle = result.analysis.protocol_detail_id
+
+  // Sin el detalle (backend viejo) no hay repetidos: gana el último, como siempre.
+  if (detalle === undefined) {
+    return { componente: candidatos[candidatos.length - 1], repetido: false, nombre }
+  }
+  // Del propio análisis, la fila de este detalle y ninguna otra: si acá falta,
+  // falta, aunque la repetición la tenga.
+  if (candidatos.some((r) => r.analysis.code === result.analysis.code)) {
+    return {
+      componente: candidatos.find((r) => r.analysis.protocol_detail_id === detalle),
+      repetido: false,
+      nombre,
+    }
+  }
+  return candidatos.length > 1
+    ? { componente: undefined, repetido: true, nombre }
+    : { componente: candidatos[0], repetido: false, nombre }
 }
 
 /**
@@ -335,10 +388,6 @@ export const calculateFormulaValue = (
   if (!formula) return null
 
   const codeByResult = buildResultCodeMap(allResults)
-  const resultIdByCode = new Map<string, number>()
-  codeByResult.forEach((code, resultId) => {
-    resultIdByCode.set(code, resultId)
-  })
 
   const missingCodes: string[] = []
   const codigosNoDisponibles: string[] = []
@@ -353,7 +402,7 @@ export const calculateFormulaValue = (
 
   expression = expression.replace(/\[([^\]]+)\]/g, (_match, rawCode: string) => {
     const code = resolveRelativeCode(rawCode.trim(), result.analysis.code, codesByNumber)
-    const dependencyId = resultIdByCode.get(code)
+    const dependencyId = resolveComponent(code, result, allResults, codeByResult).componente?.id
     const fueraDelProtocolo = dependencyId !== undefined && noDisponibles.has(dependencyId)
     const crudo = dependencyId !== undefined && !fueraDelProtocolo
       ? extraerNumero(values[dependencyId]?.value)
@@ -570,11 +619,6 @@ export const describirFormula = (
   if (!formula) return null
 
   const codeByResult = buildResultCodeMap(allResults)
-  const resultIdByCode = new Map<string, number>()
-  codeByResult.forEach((code, resultId) => {
-    resultIdByCode.set(code, resultId)
-  })
-  const resultsById = new Map(allResults.map((r) => [r.id, r]))
 
   const codesByNumber = buildCodesByNumber(allResults, result.analysis.code)
   // Mismo criterio que `calculateFormulaValue`: un componente excluido es un
@@ -592,18 +636,22 @@ export const describirFormula = (
 
     if (referencia !== undefined) {
       const codigo = resolveRelativeCode(referencia.trim(), result.analysis.code, codesByNumber)
-      const dependencyId = resultIdByCode.get(codigo)
-      const componente = dependencyId !== undefined ? resultsById.get(dependencyId) : undefined
+      const { componente, repetido, nombre } = resolveComponent(codigo, result, allResults, codeByResult)
+      const dependencyId = componente?.id
       const disponible = dependencyId !== undefined && !excluidos.has(dependencyId)
       const textoCargado = disponible ? values[dependencyId as number]?.value : undefined
       const valor = textoCargado !== undefined && extraerNumero(textoCargado) !== null ? textoCargado : null
-      const nombre = componente?.determination.name ?? codigo
 
       tokens.push({ tipo: "componente", codigo, nombre, valor })
 
       if (valor === null && !codigosFaltantesVistos.has(codigo)) {
         codigosFaltantesVistos.add(codigo)
-        faltantes.push({ codigo, nombre })
+        faltantes.push({
+          codigo,
+          nombre: repetido
+            ? `${nombre} (está en más de un análisis del protocolo: cargá el valor a mano)`
+            : nombre,
+        })
       }
       continue
     }

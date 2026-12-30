@@ -20,6 +20,8 @@ import {
   mismoCodigo,
 } from "../../../lib/codigos-analisis"
 import { usePreciosFijos } from "@/hooks/use-precios-fijos"
+import { AnalisisDuplicadoDialog } from "@/components/common/analisis-duplicado-dialog"
+import { nombreConRepeticion, nuevaClaveDeFila, siguienteNumero } from "@/lib/analisis-repetidos"
 import { traerActo } from "../traer-acto"
 
 
@@ -31,6 +33,8 @@ interface AnalysisSearchProps {
    * obra social (`actoDeIngresoPara`); sin decir nada, el común.
    */
   actoQueCorresponde?: string
+  /** Para decir en el cartel cuánto suma repetir un análisis. */
+  insuranceId?: number | null
 }
 
 interface PaginatedResponse<T> {
@@ -76,6 +80,7 @@ export function AnalysisSearch({
   selectedAnalyses,
   onAnalysisChange,
   actoQueCorresponde = ACTO_BIOQUIMICO,
+  insuranceId = null,
 }: AnalysisSearchProps) {
   // Un análisis con precio cargado pero la función deshabilitada se cobra
   // por UB: anunciarle el precio a quien lo elige sería mentirle.
@@ -98,6 +103,11 @@ export function AnalysisSearch({
   // El campo, no el contenedor: el contenedor incluye al desplegable, así que
   // medirlo a él haría que el alto dependiera del alto que acaba de fijarse.
   const campoRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  // Queda puesto al cerrar: el cartel se va con una transición, y vaciarlo o
+  // recalcular el número ahí se vería. Quien manda es `cartelAbierto`.
+  const [porDuplicar, setPorDuplicar] = useState<{ analysis: Analysis; numero: number; veces: number } | null>(null)
+  const [cartelAbierto, setCartelAbierto] = useState(false)
   const [altoDelDesplegable, setAltoDelDesplegable] = useState(ALTO_MAXIMO_DEL_DESPLEGABLE)
   // Dónde estaba el puntero la última vez que se movió de verdad. Ver el
   // `onMouseMove` de las filas.
@@ -328,17 +338,12 @@ export function AnalysisSearch({
    * Los actos se siguen pudiendo elegir del buscador como cualquier práctica:
    * cuál corresponde lo sabe quien atiende, no el código del análisis.
    */
-  const handleAddAnalysis = async (analysis: Analysis) => {
-    if (selectedAnalyses.find((a) => a.id === analysis.id)) {
-      toast.info(`El análisis "${analysis.name}" ya está seleccionado`)
-      setSearchTerm("")
-      setShowResults(false)
-      return
-    }
-
+  const agregar = async (analysis: Analysis, confirmarDuplicado = false) => {
     const selectedAnalysis: SelectedAnalysis = {
       ...analysis,
+      clave: nuevaClaveDeFila(),
       is_authorized: false,
+      ...(confirmarDuplicado ? { confirmar_duplicado: true } : {}),
     }
 
     // La primera práctica del protocolo, sin ningún acto todavía: se suma el
@@ -355,7 +360,7 @@ export function AnalysisSearch({
     // facturación del protocolo, no una práctica más en el medio de la lista.
     const conElNuevo = [...selectedAnalyses, selectedAnalysis]
     if (actoAutomatico) {
-      conElNuevo.push({ ...actoAutomatico, is_authorized: false })
+      conElNuevo.push({ ...actoAutomatico, clave: nuevaClaveDeFila(), is_authorized: false })
     }
     const actos = conElNuevo
       .filter((a) => esActoDeIngreso(a.code))
@@ -373,23 +378,42 @@ export function AnalysisSearch({
     if (analysis.is_obsolete) {
       toast.warning(`"${analysis.name}" está marcado como en desuso (sin UB vigente). Verificá antes de continuar.`)
     } else {
-      toast.success(`Análisis "${analysis.name}" agregado`)
+      const nombre = nombreConRepeticion(analysis.name, siguienteNumero(selectedAnalyses, analysis.id))
+      toast.success(`Análisis "${nombre}" agregado`)
     }
 
     setSearchTerm("")
     setShowResults(false)
   }
 
-  const filteredResults = searchResults.filter(
-    (analysis) => !selectedAnalyses.find((selected) => selected.id === analysis.id),
-  )
+  /**
+   * REPETIR SE PUEDE, PERO PREGUNTANDO
+   * ==================================
+   * Los que ya están se siguen ofreciendo, avisando: un hemocultivo se pide dos
+   * veces a propósito. Como la repetición se cobra, antes de sumarla se abre el
+   * cartel, venga del botón o del Enter.
+   */
+  const yaEsta = (analysis: Analysis) => selectedAnalyses.some((a) => a.id === analysis.id)
+
+  const handleAddAnalysis = async (analysis: Analysis) => {
+    if (yaEsta(analysis)) {
+      setPorDuplicar({
+        analysis,
+        numero: siguienteNumero(selectedAnalyses, analysis.id),
+        veces: selectedAnalyses.filter((a) => a.id === analysis.id).length + 1,
+      })
+      setCartelAbierto(true)
+      return
+    }
+    await agregar(analysis)
+  }
 
   // El código exacto queda primero; después viene su posible forma NBU. Así
   // Enter no toma un resultado parcial mientras el usuario escribe rápido.
   const codigosCandidatos = candidatosDeCodigo(searchTerm)
   const orderedResults = codigosCandidatos.length === 0
-    ? filteredResults
-    : [...filteredResults].sort(
+    ? searchResults
+    : [...searchResults].sort(
         (a, b) => {
           const posicionA = codigosCandidatos.findIndex((code) => mismoCodigo(a.code, code))
           const posicionB = codigosCandidatos.findIndex((code) => mismoCodigo(b.code, code))
@@ -455,7 +479,7 @@ export function AnalysisSearch({
           )
           if (!response.ok) throw new Error("Búsqueda no disponible")
           const data: PaginatedResponse<Analysis> = await response.json()
-          const first = data.results.find((analysis) => !selectedAnalyses.some((selected) => selected.id === analysis.id))
+          const first = data.results[0]
           if (first) await handleAddAnalysis(first)
           else toast.error(`No encontramos un análisis disponible para "${term}"`)
         } catch {
@@ -476,6 +500,7 @@ export function AnalysisSearch({
       <div className="relative" ref={campoRef}>
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
         <Input
+          ref={inputRef}
           placeholder="Buscar por nombre o código... (↑↓ para elegir, Enter agrega)"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -553,6 +578,9 @@ export function AnalysisSearch({
                   {analysis.is_urgent && <span className="font-medium text-rose-700">Urgente</span>}
                   {analysis.is_obsolete && <span className="font-medium text-amber-700">En desuso</span>}
                   {analysis.requires_derivacion && <span>Requiere derivación</span>}
+                  {yaEsta(analysis) && (
+                    <span className="font-semibold text-[#92400e]">Ya está en el protocolo</span>
+                  )}
                 </div>
               </div>
               <Button
@@ -560,7 +588,7 @@ export function AnalysisSearch({
                 variant="outline"
                 size="sm"
                 onClick={() => handleAddAnalysis(analysis)}
-                aria-label={`Agregar ${analysis.name}`}
+                aria-label={yaEsta(analysis) ? `Agregar ${analysis.name} otra vez` : `Agregar ${analysis.name}`}
                 className="h-8 w-8 shrink-0 border-slate-300 p-0 text-[#204983] hover:border-[#204983] hover:bg-blue-50"
               >
                 <Plus className="h-4 w-4" />
@@ -575,13 +603,13 @@ export function AnalysisSearch({
             </div>
           )}
 
-          {!hasMore && filteredResults.length > 0 && (
+          {!hasMore && searchResults.length > 0 && (
             <div className="text-center p-2 text-xs text-gray-400">No hay más resultados</div>
           )}
         </div>
       )}
 
-      {showResults && searchTerm && filteredResults.length === 0 && !isSearching && (
+      {showResults && searchTerm && searchResults.length === 0 && !isSearching && (
         <div
           onMouseDown={(event) => event.preventDefault()}
           className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg p-4 text-center text-gray-500">
@@ -589,6 +617,20 @@ export function AnalysisSearch({
           <p className="text-sm">No se encontraron análisis para "{searchTerm}"</p>
         </div>
       )}
+
+      <AnalisisDuplicadoDialog
+        open={cartelAbierto}
+        analysis={porDuplicar?.analysis ?? null}
+        numero={porDuplicar?.numero ?? 2}
+        veces={porDuplicar?.veces ?? 2}
+        insuranceId={insuranceId}
+        onCancelar={() => setCartelAbierto(false)}
+        onConfirmar={() => {
+          setCartelAbierto(false)
+          if (porDuplicar) void agregar(porDuplicar.analysis, true)
+        }}
+        onCerrado={() => inputRef.current?.focus()}
+      />
     </div>
   )
 }
