@@ -93,7 +93,9 @@ function comoAnalisisSano(valor: unknown): InstantaneaDeIngreso["analisis"] {
 }
 
 function comoTransaccionesSanas(valor: unknown): UnplannedTransactionInput[] {
-  return Array.isArray(valor) ? (valor as UnplannedTransactionInput[]) : []
+  // Un borrador viejo podía traer devoluciones: en el ingreso ya no se cargan.
+  if (!Array.isArray(valor)) return []
+  return (valor as UnplannedTransactionInput[]).filter((item) => item?.kind === "charge")
 }
 
 function comoPacienteNuevoSano(valor: unknown): PacienteNuevoDelBorrador | null {

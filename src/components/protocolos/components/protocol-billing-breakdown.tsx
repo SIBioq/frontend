@@ -18,6 +18,9 @@ const money = (value?: string | null) => {
   })
   return `${parsed < 0 ? "−" : ""}$${absolute}`
 }
+const negativo = (value: string) => String(-Math.abs(numeric(value)))
+const etiquetaDeDevolucion = (motivo?: string) =>
+  `Devolución al paciente${motivo ? `: ${motivo}` : ""}`
 const decimal = (value?: string | null) =>
   numeric(value).toLocaleString("es-AR", { maximumFractionDigits: 2 })
 
@@ -134,6 +137,9 @@ export function ProtocolBillingBreakdown({
   const analyses = breakdown?.analyses
   const charges = breakdown?.charges
   const payments = breakdown?.payments
+  const devolucionSinAplicar = charges?.refunds
+    ? charges.refunds.items.reduce((acc, item) => acc + numeric(item.amount), 0) - numeric(charges.refunds.total)
+    : 0
   const completeAnalysisHistory =
     Boolean(analyses) &&
     analyses?.private_ub_below_threshold_amount !== null &&
@@ -151,6 +157,13 @@ export function ProtocolBillingBreakdown({
         key: `extra-${item.id}`,
         label: `Cargo adicional al paciente${item.description ? `: ${item.description}` : ""}`,
         amount: item.amount,
+      })),
+    ...unplannedTransactions
+      .filter((item) => item.kind === "refund")
+      .map((item) => ({
+        key: `refund-${item.id}`,
+        label: etiquetaDeDevolucion(item.description),
+        amount: negativo(item.amount),
       })),
   ].filter((item): item is { key: string; label: string; amount: string } => nonZero(item.amount))
 
@@ -261,10 +274,29 @@ export function ProtocolBillingBreakdown({
                 note={charges.particular_minimum ? `Mínimo histórico: ${money(charges.particular_minimum)}.` : undefined}
               />
             )}
+            {/* Van después del ajuste: se restan del total ya ajustado. */}
+            {charges.refunds?.items.map((refund) => (
+              <Row
+                key={`refund-${refund.id}`}
+                label={etiquetaDeDevolucion(refund.description)}
+                value={money(negativo(refund.amount))}
+                className="text-amber-700"
+              />
+            ))}
+            {/* Si después se quitaron análisis, la devolución puede superar el
+                total: sin este renglón la suma no cierra. */}
+            {devolucionSinAplicar > 0.001 && (
+              <Row
+                label="Devolución que no se aplicó"
+                value={money(String(devolucionSinAplicar))}
+                note="Supera lo que quedó a pagar en el protocolo."
+              />
+            )}
             {!nonZero(charges.coseguro) &&
               !nonZero(charges.material) &&
               !nonZero(charges.derivation) &&
               charges.unplanned.items.length === 0 &&
+              !charges.refunds?.items.length &&
               !nonZero(charges.minimum_adjustment) && (
                 <p className="py-1 text-xs text-gray-400">Sin cargos adicionales.</p>
               )}

@@ -93,6 +93,11 @@ export const PERMISSIONS = {
     name: "Puede actualizar el precio particular de un protocolo",
   },
 
+  MANAGE_UNPLANNED_REFUNDS: {
+    codename: "registrar_devoluciones_no_contempladas",
+    name: "Puede registrar devoluciones no contempladas",
+  },
+
   MANAGE_PRINTS: {
     codename: "gestionar_impresiones",
     name: "Puede imprimir y enviar protocolos",
