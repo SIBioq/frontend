@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card"
 import { Badge } from "../../ui/badge"
 import type { Patient } from "../../../types"
 import { formatDniForDisplay } from "@/lib/dni"
+import { AvisoDeDeuda } from "./aviso-de-deuda"
 
 interface PatientInfoProps {
   patient: Patient
@@ -129,6 +130,8 @@ export function PatientInfo({ patient, onEdit }: PatientInfoProps) {
             </div>
           )}
         </div>
+
+        <AvisoDeDeuda key={patient.id} patientId={patient.id} />
 
         {!isAnonymous && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
