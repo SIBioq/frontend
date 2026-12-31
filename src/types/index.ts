@@ -715,6 +715,8 @@ export interface ProtocolBillingCharges {
   material: string
   derivation: string
   unplanned: { total: string; items: ProtocolBillingUnplannedItem[] }
+  /** Devoluciones, ya restadas de `total_due`. Un backend anterior no lo manda. */
+  refunds?: { total: string; items: ProtocolBillingUnplannedItem[] }
   subtotal_before_minimum: string
   particular_minimum: string | null
   minimum_adjustment: string
@@ -887,7 +889,8 @@ export interface Protocol {
 export interface UnplannedTransaction {
   id: number
   protocol: number
-  kind: "charge" | "payment"
+  /** "payment" es histórico: ya no se carga. */
+  kind: "charge" | "refund" | "payment"
   description: string
   amount: string
   /**
@@ -1044,8 +1047,9 @@ export interface Signature {
   created_at?: string
 }
 
+/** Lo que se puede mandar al crear el protocolo: sólo cargos. */
 export interface UnplannedTransactionInput {
-  kind: "charge" | "payment"
+  kind: "charge"
   description: string
   amount: string
 }

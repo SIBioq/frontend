@@ -120,6 +120,10 @@ export function ProtocolDetailsSection({
   const trajoOrdenInfo = getTrajoOrdenInfo(trajoOrden)
   const preauthInfo = getPreauthStatusInfo(preauthStatus)
   const isPrivateInsurance = (insuranceName || "").trim().toLowerCase() === "particular"
+  const totalDevuelto = unplannedTransactions
+    .filter((t) => t.kind === "refund")
+    .reduce((acc, t) => acc + (Number.parseFloat(t.amount) || 0), 0)
+
   const renderDisabledTooltip = (reason: string | undefined, children: React.ReactNode) => {
     if (!reason) return children
 
@@ -352,12 +356,12 @@ export function ProtocolDetailsSection({
           />
         </div>
 
-        {/* Cobros no contemplados. Siempre permitimos
+        {/* Movimientos no contemplados. Siempre permitimos
             abrir el gestor con onOpenUnplanned, aún sin transacciones cargadas. */}
         {onOpenUnplanned && (
           <div className="rounded-lg border border-violet-100 bg-violet-50/40 p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-gray-700">Cobros no contemplados</p>
+              <p className="text-xs font-semibold text-gray-700">Movimientos no contemplados</p>
               <Button
                 type="button"
                 variant="outline"
@@ -369,13 +373,13 @@ export function ProtocolDetailsSection({
                 }}
                 data-no-expand
               >
-                {unplannedTransactions.length > 0 ? "Gestionar cobros" : "Agregar cobro"}
+                {unplannedTransactions.length > 0 ? "Gestionar movimientos" : "Agregar movimiento"}
               </Button>
             </div>
             <p className="text-xs text-gray-500">
               {unplannedTransactions.length === 0
                 ? "Sin movimientos cargados."
-                : `${unplannedTransactions.length} ${unplannedTransactions.length === 1 ? "movimiento" : "movimientos"} · cargos ${Number.parseFloat(unplannedChargesTotal || "0").toFixed(2)}`}
+                : `${unplannedTransactions.length} ${unplannedTransactions.length === 1 ? "movimiento" : "movimientos"} · cargos $${Number.parseFloat(unplannedChargesTotal || "0").toFixed(2)}${totalDevuelto > 0 ? ` · devoluciones $${totalDevuelto.toFixed(2)}` : ""}`}
             </p>
           </div>
         )}

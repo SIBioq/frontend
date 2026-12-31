@@ -2015,6 +2015,7 @@ export function ProtocolCard({
         onOpenChange={setUnplannedDialogOpen}
         protocolId={protocol.id}
         isEditable={isEditable}
+        totalAPagar={protocolDetail?.private_amount_due}
         onChanged={() => {
           void refreshProtocolDetail()
         }}

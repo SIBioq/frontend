@@ -367,7 +367,7 @@ export function CorreccionDelCobro({ protocolId, onCambio }: Props) {
             className="border-violet-600 text-violet-700 hover:bg-violet-600 hover:text-white"
           >
             <Receipt className="mr-1 h-3.5 w-3.5" />
-            Pagos y cobros no contemplados
+            Movimientos no contemplados
           </Button>
           <Button
             size="sm"
@@ -591,6 +591,7 @@ export function CorreccionDelCobro({ protocolId, onCambio }: Props) {
         onOpenChange={setNoContempladosAbierto}
         protocolId={protocolId}
         isEditable
+        totalAPagar={protocolo.private_amount_due}
         onChanged={refrescar}
       />
 
