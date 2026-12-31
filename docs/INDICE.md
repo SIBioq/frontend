@@ -2,6 +2,7 @@
 
 | Documento | Tema |
 |---|---|
+| [2026-12-31-aviso-de-deuda-en-ingreso.md](2026-12-31-aviso-de-deuda-en-ingreso.md) | Aviso en el ingreso de lo que el paciente debe de protocolos anteriores: cartel en la ficha, apertura en otra pestaña y relectura al volver |
 | [2026-12-31-devolucion-no-contemplada.md](2026-12-31-devolucion-no-contemplada.md) | Devolución al paciente en movimientos no contemplados: diálogo, permiso e ingreso sólo con cargos |
 | [2026-12-30-analisis-duplicado.md](2026-12-30-analisis-duplicado.md) | El mismo análisis más de una vez en un protocolo: cartel de confirmación, etiqueta «Duplicado», y resultados, fórmulas e informe por detalle |
 | [2026-12-21-formulas-sin-eval.md](2026-12-21-formulas-sin-eval.md) | Fórmulas calculadas sin `Function()`: la CSP de producción las bloqueaba a todas |

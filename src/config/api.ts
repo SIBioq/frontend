@@ -174,6 +174,9 @@ export const PROTOCOL_ENDPOINTS = {
    */
   LO_DE_LA_ULTIMA_VEZ: (patientId: number) =>
     buildApiUrl(`/protocols/protocols/lo-de-la-ultima-vez/?patient=${patientId}`),
+  /** Qué debe este paciente de protocolos anteriores: total y detalle. */
+  DEUDA_ANTERIOR: (patientId: number) =>
+    buildApiUrl(`/protocols/protocols/deuda-anterior/?patient=${patientId}`),
   /** Lo que la extensión carga en Kitsun: afiliado, matrícula y códigos. */
   KITSUN_PEDIDO: (id: number) => buildApiUrl(`/protocols/protocols/${id}/kitsun/`),
   /** Lo que autorizó Kitsun, de vuelta al protocolo. */
