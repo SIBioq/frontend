@@ -28,6 +28,7 @@ const ETIQUETAS_DEL_DESGLOSE: Record<string, string> = {
   material_descartable: "Material",
   derivacion: "Derivación",
   unplanned_charges: "Cobros extra",
+  unplanned_refunds: "Devoluciones",
   unplanned_payments_today: "Pagos extra",
 }
 
@@ -176,7 +177,11 @@ export default function Caja({
   const pendiente = datos.pendiente
   const desglose = Object.entries(hoy?.desglose ?? {})
     .filter(([, monto]) => aNumero(monto) !== 0)
-    .map(([clave, monto]) => ({ etiqueta: ETIQUETAS_DEL_DESGLOSE[clave] ?? clave, monto }))
+    .map(([clave, monto]) => ({
+      etiqueta: ETIQUETAS_DEL_DESGLOSE[clave] ?? clave,
+      monto,
+      resta: clave === "unplanned_refunds",
+    }))
   const hasta = fecha(datos.referencia).getDate()
   const columnas = 1 + (hoy ? 1 : 0) + (pendiente ? 1 : 0)
   const grilla =
@@ -242,7 +247,7 @@ export default function Caja({
                 <summary className="cursor-pointer font-semibold text-[#204983]">Desglose por concepto ({desglose.length})</summary>
                 <div className="mt-2 flex flex-col gap-1">
                   {desglose.map((d) => (
-                    <Fila key={d.etiqueta} etiqueta={d.etiqueta} monto={plata(d.monto)} />
+                    <Fila key={d.etiqueta} etiqueta={d.etiqueta} monto={d.resta ? `− ${plata(d.monto)}` : plata(d.monto)} />
                   ))}
                 </div>
               </details>

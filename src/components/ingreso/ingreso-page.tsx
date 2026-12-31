@@ -453,15 +453,10 @@ export default function IngresoPage() {
     const material = shouldChargeMaterial ? parseMonto(extraAmounts.material_descartable_amount) : 0
     const derivacion = shouldChargeDerivacion ? parseMonto(extraAmounts.derivacion_amount) : 0
     const coseguro = shouldChargeCoseguro ? parseMonto(coseguroAmount) : 0
-    const unplannedCharges = unplannedTransactions
-      .filter((t) => t.kind === "charge")
-      .reduce((acc, t) => acc + parseMonto(t.amount), 0)
-    const unplannedPayments = unplannedTransactions
-      .filter((t) => t.kind === "payment")
-      .reduce((acc, t) => acc + parseMonto(t.amount), 0)
+    const unplannedCharges = unplannedTransactions.reduce((acc, t) => acc + parseMonto(t.amount), 0)
     const extrasTotal = material + derivacion + coseguro + unplannedCharges
     const total = authorizedTotal + privateTotal + extrasTotal
-    const patientOwes = Math.max(0, privateTotal + extrasTotal - unplannedPayments)
+    const patientOwes = Math.max(0, privateTotal + extrasTotal)
 
     // Ya viene restado de `privateTotal`; se muestra aparte para que el
     // paciente vea por qué paga menos que la suma de los análisis.

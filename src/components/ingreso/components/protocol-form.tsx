@@ -26,7 +26,6 @@ import {
 import { Label } from "../../ui/label"
 import { Input } from "../../ui/input"
 import { Button } from "../../ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../ui/select"
 import { PatientSearch } from "./patient-search"
 import { MedicoCombobox } from "./medico-combobox"
 import { ObraSocialCombobox } from "./obra-social-combobox"
@@ -718,12 +717,12 @@ export function ProtocolForm({
           </div>
         )}
 
-        {/* Cobros / pagos no contemplados */}
+        {/* Cargos no contemplados */}
         <div className="space-y-2 sm:space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Receipt className="h-4 w-4 sm:h-5 sm:w-5 text-[#204983]" />
-              <h3 className="text-base sm:text-lg font-semibold text-[#204983]">Movimientos adicionales</h3>
+              <h3 className="text-base sm:text-lg font-semibold text-[#204983]">Cargos adicionales</h3>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={addUnplanned} className="bg-transparent">
               <Plus className="mr-1 h-4 w-4" />
@@ -731,7 +730,8 @@ export function ProtocolForm({
             </Button>
           </div>
           <p className="text-xs text-gray-500">
-            Indicá si hay un importe adicional que se le cobra al paciente o una devolución que el laboratorio debe hacerle.
+            Importes que se le cobran al paciente por fuera de los análisis. Las devoluciones se cargan después de
+            crear el protocolo.
             No se facturan a ARCA.
           </p>
           {unplannedTransactions.length > 0 && (
@@ -739,23 +739,8 @@ export function ProtocolForm({
               {unplannedTransactions.map((item, index) => (
                 <div
                   key={index}
-                  className="grid grid-cols-1 gap-2 rounded-md border border-gray-200 bg-gray-50 p-2 sm:grid-cols-[150px_minmax(0,1fr)_120px_auto] sm:items-end"
+                  className="grid grid-cols-1 gap-2 rounded-md border border-gray-200 bg-gray-50 p-2 sm:grid-cols-[minmax(0,1fr)_120px_auto] sm:items-end"
                 >
-                  <div className="space-y-1">
-                    <Label className="text-xs">Movimiento</Label>
-                    <Select
-                      value={item.kind}
-                      onValueChange={(v: "charge" | "payment") => updateUnplanned(index, { kind: v })}
-                    >
-                      <SelectTrigger className="h-9 w-full min-w-0 bg-white">
-                        <SelectValue className="min-w-0 overflow-hidden text-ellipsis" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="charge">Cargo al paciente</SelectItem>
-                        <SelectItem value="payment">Devolución al paciente</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
                   <div className="space-y-1">
                     <Label className="text-xs">Descripción</Label>
                     <Input

@@ -654,7 +654,7 @@ export function ProtocolDetailView(props: ProtocolDetailViewProps) {
             <div className="grid grid-cols-2 gap-2">
               <Button size="sm" variant="outline" className="h-8 text-xs" onClick={onUnplanned}>
                 <Plus className="mr-1 h-3.5 w-3.5" />
-                Cobro no contemplado
+                Movimiento no contemplado
               </Button>
               {isEditable && (
                 <Button size="sm" variant="outline" className="h-8 text-xs" onClick={onEditarCargos}>

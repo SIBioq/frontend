@@ -24,6 +24,8 @@ type CajaDelDia = {
     material_descartable: string
     derivacion: string
     unplanned_charges: string
+    /** Un backend anterior no lo manda. */
+    unplanned_refunds?: string
     unplanned_payments_today: string
   }
 }
@@ -148,6 +150,13 @@ export default function CajaDelDia({
                 <Renglon titulo="Material descartable" valor={plata(desglose.material_descartable)} />
                 <Renglon titulo="Derivación" valor={plata(desglose.derivacion)} />
                 <Renglon titulo="Cargos no contemplados" valor={plata(desglose.unplanned_charges)} />
+                {Number(desglose.unplanned_refunds) > 0 ? (
+                  <Renglon
+                    titulo="Devoluciones no contempladas"
+                    valor={`− ${plata(desglose.unplanned_refunds!)}`}
+                    tono="sale"
+                  />
+                ) : null}
                 <Renglon
                   titulo="Pagos no contemplados"
                   valor={plata(desglose.unplanned_payments_today)}
