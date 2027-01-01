@@ -44,6 +44,8 @@ export function AvisoDeTemporada() {
     if (registro.yaSaludo(user.username, adornos.clave, hoy)) return
 
     const reloj = window.setTimeout(() => {
+      // Se vuelve a mirar: los fuegos de Año Nuevo pueden haber saludado recién.
+      if (registro.yaSaludo(user.username, adornos.clave, hoy)) return
       registro.anotar(user.username, adornos.clave, hoy)
       const nombre = user.first_name?.trim() || user.username
       toast(adornos.saludar(nombre), { icon: ICONOS[adornos.iconoDelAviso](), duration: DURACION })
