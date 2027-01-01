@@ -7,6 +7,7 @@ import { AuthProvider } from "./contexts/auth-context"
 import { TemporadaProvider } from "./contexts/temporada-context"
 import { RouteChangeListener } from "./components/route-change-listener"
 import { TituloDePestana } from "./components/titulo-de-pestana"
+import { FuegosDeAnioNuevo } from "./components/temporada"
 import { Layout } from "./components/layout"
 import { ProtectedRoute } from "./components/protected-route"
 import { Toaster } from "sonner"
@@ -79,6 +80,7 @@ function App() {
             <Router>
               <RouteChangeListener />
               <TituloDePestana />
+              <FuegosDeAnioNuevo />
               <LimiteDeError>
               <Suspense fallback={<RouteFallback />}>
                 <Routes>

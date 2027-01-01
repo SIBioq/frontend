@@ -91,6 +91,12 @@ interface AuthContextType {
   isAuthenticated: boolean
   isInitialized: boolean
   isLoading: boolean
+  /**
+   * Cuántas veces se inició sesión desde que se cargó la página. Al recargar
+   * vuelve a 0 y renovar la sesión no lo mueve: distingue «acaba de entrar» de
+   * «ya estaba adentro».
+   */
+  ingreso: number
   login: (username: string, password: string) => Promise<LoginOutcome>
   verifyTwoFactor: (params: VerifyTwoFactorParams) => Promise<TwoFactorOutcome>
   requestTwoFactorMethod: (
@@ -173,6 +179,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [isInitialized, setIsInitialized] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [ingreso, setIngreso] = useState(0)
   // El aviso de inactividad cerrando la sesión: primero se va el modal, después
   // la pantalla. Ver `cerrarSesionDesdeElAviso`.
   const [cerrandoSesion, setCerrandoSesion] = useState(false)
@@ -378,6 +385,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       setUser(data.user)
       setIsAuthenticated(true)
+      setIngreso((n) => n + 1)
 
       if (resetIdleTimeout) {
         resetIdleTimeout()
@@ -713,6 +721,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isAuthenticated,
       isInitialized,
       isLoading,
+      ingreso,
       login,
       verifyTwoFactor,
       requestTwoFactorMethod,
@@ -730,6 +739,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isAuthenticated,
       isInitialized,
       isLoading,
+      ingreso,
       login,
       verifyTwoFactor,
       requestTwoFactorMethod,
